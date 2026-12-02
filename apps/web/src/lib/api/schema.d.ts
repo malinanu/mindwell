@@ -1165,6 +1165,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all articles including drafts for admin CMS */
+        get: operations["getAdminArticles"];
+        put?: never;
+        /** Create a new localized article (draft or published) */
+        post: operations["postAdminArticle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/articles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update an article by ID */
+        put: operations["putAdminArticle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/articles/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish or unpublish an article by ID */
+        post: operations["postAdminArticlePublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/privacy/requests": {
         parameters: {
             query?: never;
@@ -1946,6 +1998,26 @@ export interface components {
         };
         ArticleListResponse: {
             articles: components["schemas"]["Article"][];
+        };
+        CreateArticleRequest: {
+            slug: string;
+            /** @enum {string} */
+            locale: "en" | "si" | "ta";
+            title: string;
+            body_md: string;
+            tags?: string[];
+            publish?: boolean;
+        };
+        UpdateArticleRequest: {
+            slug: string;
+            /** @enum {string} */
+            locale: "en" | "si" | "ta";
+            title: string;
+            body_md: string;
+            tags?: string[];
+        };
+        PublishArticleRequest: {
+            published: boolean;
         };
         CreateDataRequest: {
             /** @enum {string} */
@@ -3873,6 +3945,106 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Article */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Article"];
+                };
+            };
+        };
+    };
+    getAdminArticles: {
+        parameters: {
+            query?: {
+                locale?: "en" | "si" | "ta";
+                tag?: string;
+                status?: "all" | "published" | "draft";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Articles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArticleListResponse"];
+                };
+            };
+        };
+    };
+    postAdminArticle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateArticleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created article */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Article"];
+                };
+            };
+        };
+    };
+    putAdminArticle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateArticleRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated article */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Article"];
+                };
+            };
+        };
+    };
+    postAdminArticlePublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishArticleRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated article publication state */
             200: {
                 headers: {
                     [name: string]: unknown;

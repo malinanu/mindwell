@@ -182,3 +182,24 @@ func TestRouterMiddlewareAndRateLimit(t *testing.T) {
 		t.Fatalf("expected internal_error code, got %s", panicEnv.Error.Code)
 	}
 }
+
+func TestRouterCORSPreflight(t *testing.T) {
+	r := httpx.NewRouter(httpx.RouterOptions{
+		CORSAllowedOrigins: []string{"http://localhost:3000"},
+	})
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodOptions, "/v1/auth/signup", nil)
+	req.Header.Set("Origin", "http://localhost:3000")
+	req.Header.Set("Access-Control-Request-Method", "POST")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	if w.Code != http.StatusNoContent {
+		t.Fatalf("expected 204 for preflight OPTIONS, got %d", w.Code)
+	}
+	if got := w.Header().Get("Access-Control-Allow-Origin"); got != "http://localhost:3000" {
+		t.Fatalf("expected Access-Control-Allow-Origin http://localhost:3000, got %q", got)
+	}
+	if got := w.Header().Get("Access-Control-Allow-Credentials"); got != "true" {
+		t.Fatalf("expected Access-Control-Allow-Credentials true, got %q", got)
+	}
+}

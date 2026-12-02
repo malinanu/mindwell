@@ -2,6 +2,7 @@ package httpx
 
 import (
 	"log/slog"
+	"net/http"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -9,14 +10,15 @@ import (
 
 // RouterOptions configures the base Gin router.
 type RouterOptions struct {
-	Logger         *slog.Logger
-	RateLimitStore RateLimitStore
-	RateLimitMax   int
-	RateLimitWin   time.Duration
-	ReleaseMode    bool
+	Logger             *slog.Logger
+	RateLimitStore     RateLimitStore
+	RateLimitMax       int
+	RateLimitWin       time.Duration
+	ReleaseMode        bool
+	CORSAllowedOrigins []string
 }
 
-// NewRouter creates a Gin engine with request ID, security headers, access logging, recovery, and rate limiting.
+// NewRouter creates a Gin engine with request ID, security headers, CORS, access logging, recovery, and rate limiting.
 func NewRouter(opts RouterOptions) *gin.Engine {
 	if opts.ReleaseMode {
 		gin.SetMode(gin.ReleaseMode)
@@ -27,6 +29,7 @@ func NewRouter(opts RouterOptions) *gin.Engine {
 	r := gin.New()
 	r.Use(RequestID())
 	r.Use(SecurityHeaders())
+	r.Use(CORS(opts.CORSAllowedOrigins))
 	if opts.Logger != nil {
 		r.Use(Recovery(opts.Logger))
 		r.Use(AccessLog(opts.Logger))
@@ -40,5 +43,12 @@ func NewRouter(opts RouterOptions) *gin.Engine {
 		}
 		r.Use(RateLimit(opts.RateLimitStore, opts.RateLimitMax, win, opts.Logger))
 	}
+	r.NoRoute(func(c *gin.Context) {
+		if c.Request.Method == http.MethodOptions {
+			c.Status(http.StatusNoContent)
+			return
+		}
+		WriteError(c, http.StatusNotFound, "not_found", "Route not found", nil)
+	})
 	return r
 }

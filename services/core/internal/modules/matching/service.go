@@ -30,6 +30,27 @@ type ClientPreferences struct {
 	RiskLevel int
 }
 
+// PreferencesFromAnswers maps decrypted intake answers and risk level to ClientPreferences.
+func PreferencesFromAnswers(answers map[string]any, riskLevel int) ClientPreferences {
+	getStr := func(key string) string {
+		if answers == nil {
+			return ""
+		}
+		v, _ := answers[key].(string)
+		v = strings.TrimSpace(v)
+		if strings.EqualFold(v, "any") || strings.EqualFold(v, "no_preference") {
+			return ""
+		}
+		return v
+	}
+	return ClientPreferences{
+		Language:  getStr("language"),
+		Modality:  getStr("modality"),
+		Specialty: getStr("reason"),
+		RiskLevel: riskLevel,
+	}
+}
+
 // Suggestion represents one scored match candidate.
 type Suggestion struct {
 	Practitioner practitioners.Profile

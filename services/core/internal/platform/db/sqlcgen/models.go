@@ -11,6 +11,52 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type Appointment struct {
+	ID             uuid.UUID   `json:"id"`
+	ClientID       uuid.UUID   `json:"client_id"`
+	PractitionerID uuid.UUID   `json:"practitioner_id"`
+	InterpreterID  pgtype.UUID `json:"interpreter_id"`
+	StartsAt       time.Time   `json:"starts_at"`
+	EndsAt         time.Time   `json:"ends_at"`
+	Modality       string      `json:"modality"`
+	Status         string      `json:"status"`
+	CreditEntryID  pgtype.UUID `json:"credit_entry_id"`
+	IdempotencyKey pgtype.Text `json:"idempotency_key"`
+	CancelledBy    pgtype.UUID `json:"cancelled_by"`
+	CancelReason   pgtype.Text `json:"cancel_reason"`
+	CreatedAt      time.Time   `json:"created_at"`
+}
+
+type Article struct {
+	ID          uuid.UUID          `json:"id"`
+	Slug        string             `json:"slug"`
+	Locale      string             `json:"locale"`
+	Title       string             `json:"title"`
+	BodyMd      string             `json:"body_md"`
+	Tags        []string           `json:"tags"`
+	PublishedAt pgtype.Timestamptz `json:"published_at"`
+	CreatedAt   time.Time          `json:"created_at"`
+}
+
+type AssessmentResult struct {
+	ID         uuid.UUID `json:"id"`
+	UserID     uuid.UUID `json:"user_id"`
+	Instrument string    `json:"instrument"`
+	Score      int32     `json:"score"`
+	AnswersEnc []byte    `json:"answers_enc"`
+	TakenAt    time.Time `json:"taken_at"`
+}
+
+type Attachment struct {
+	ID        uuid.UUID `json:"id"`
+	MessageID uuid.UUID `json:"message_id"`
+	R2Key     string    `json:"r2_key"`
+	Mime      string    `json:"mime"`
+	SizeBytes int64     `json:"size_bytes"`
+	Sha256    string    `json:"sha256"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
 type AuditLog struct {
 	ID        int64     `json:"id"`
 	ActorID   uuid.UUID `json:"actor_id"`
@@ -39,6 +85,91 @@ type AuthSession struct {
 	LastSeenAt  time.Time          `json:"last_seen_at"`
 }
 
+type AvailabilityException struct {
+	ID             uuid.UUID `json:"id"`
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	StartsAt       time.Time `json:"starts_at"`
+	EndsAt         time.Time `json:"ends_at"`
+	Kind           string    `json:"kind"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type AvailabilityRule struct {
+	ID             uuid.UUID `json:"id"`
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	Weekday        int32     `json:"weekday"`
+	StartMin       int32     `json:"start_min"`
+	EndMin         int32     `json:"end_min"`
+	Tz             string    `json:"tz"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type BreakGlassGrant struct {
+	ID        uuid.UUID `json:"id"`
+	ActorID   uuid.UUID `json:"actor_id"`
+	ClientID  uuid.UUID `json:"client_id"`
+	Reason    string    `json:"reason"`
+	ExpiresAt time.Time `json:"expires_at"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type CallSession struct {
+	ID               uuid.UUID          `json:"id"`
+	AppointmentID    uuid.UUID          `json:"appointment_id"`
+	LivekitRoom      string             `json:"livekit_room"`
+	StartedAt        pgtype.Timestamptz `json:"started_at"`
+	EndedAt          pgtype.Timestamptz `json:"ended_at"`
+	RecordingConsent []byte             `json:"recording_consent"`
+	RecordingKey     pgtype.Text        `json:"recording_key"`
+	CreatedAt        time.Time          `json:"created_at"`
+}
+
+type CareAssignment struct {
+	ID             uuid.UUID          `json:"id"`
+	ClientID       uuid.UUID          `json:"client_id"`
+	PractitionerID uuid.UUID          `json:"practitioner_id"`
+	RoomID         pgtype.UUID        `json:"room_id"`
+	Status         string             `json:"status"`
+	StartedAt      time.Time          `json:"started_at"`
+	EndedAt        pgtype.Timestamptz `json:"ended_at"`
+	EndReason      pgtype.Text        `json:"end_reason"`
+}
+
+type ClinicalNote struct {
+	ID             uuid.UUID          `json:"id"`
+	AppointmentID  uuid.UUID          `json:"appointment_id"`
+	ClientID       uuid.UUID          `json:"client_id"`
+	PractitionerID uuid.UUID          `json:"practitioner_id"`
+	Format         string             `json:"format"`
+	BodyEnc        []byte             `json:"body_enc"`
+	SignedAt       pgtype.Timestamptz `json:"signed_at"`
+	AmendedFrom    pgtype.UUID        `json:"amended_from"`
+	AmendReason    pgtype.Text        `json:"amend_reason"`
+	CreatedAt      time.Time          `json:"created_at"`
+	UpdatedAt      time.Time          `json:"updated_at"`
+}
+
+type Complaint struct {
+	ID             uuid.UUID   `json:"id"`
+	ClientID       uuid.UUID   `json:"client_id"`
+	PractitionerID uuid.UUID   `json:"practitioner_id"`
+	Summary        string      `json:"summary"`
+	Status         string      `json:"status"`
+	Outcome        pgtype.Text `json:"outcome"`
+	DueAt          time.Time   `json:"due_at"`
+	CreatedAt      time.Time   `json:"created_at"`
+}
+
+type ConcessionCode struct {
+	Code          string             `json:"code"`
+	DiscountType  string             `json:"discount_type"`
+	DiscountValue int64              `json:"discount_value"`
+	MaxUses       int32              `json:"max_uses"`
+	UsedCount     int32              `json:"used_count"`
+	ExpiresAt     pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt     time.Time          `json:"created_at"`
+}
+
 type ConsentDocument struct {
 	ID          uuid.UUID   `json:"id"`
 	Kind        string      `json:"kind"`
@@ -60,6 +191,19 @@ type ConsentRecord struct {
 	WithdrawnAt pgtype.Timestamptz `json:"withdrawn_at"`
 }
 
+type CreditLedger struct {
+	ID        uuid.UUID          `json:"id"`
+	OwnerKind string             `json:"owner_kind"`
+	OwnerID   uuid.UUID          `json:"owner_id"`
+	Delta     int32              `json:"delta"`
+	Source    string             `json:"source"`
+	MaxTier   string             `json:"max_tier"`
+	Reason    string             `json:"reason"`
+	RefID     string             `json:"ref_id"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt time.Time          `json:"created_at"`
+}
+
 type CrisisEvent struct {
 	ID          uuid.UUID          `json:"id"`
 	ClientID    uuid.UUID          `json:"client_id"`
@@ -69,6 +213,17 @@ type CrisisEvent struct {
 	OpenedAt    time.Time          `json:"opened_at"`
 	ClosedAt    pgtype.Timestamptz `json:"closed_at"`
 	Outcome     pgtype.Text        `json:"outcome"`
+}
+
+type DataRequest struct {
+	ID          uuid.UUID          `json:"id"`
+	UserID      uuid.UUID          `json:"user_id"`
+	Kind        string             `json:"kind"`
+	Status      string             `json:"status"`
+	Details     string             `json:"details"`
+	DueAt       time.Time          `json:"due_at"`
+	CompletedAt pgtype.Timestamptz `json:"completed_at"`
+	CreatedAt   time.Time          `json:"created_at"`
 }
 
 type EmergencyContact struct {
@@ -81,6 +236,77 @@ type EmergencyContact struct {
 	CreatedAt        time.Time `json:"created_at"`
 }
 
+type GroupSession struct {
+	ID              uuid.UUID `json:"id"`
+	Title           string    `json:"title"`
+	FacilitatorID   uuid.UUID `json:"facilitator_id"`
+	StartsAt        time.Time `json:"starts_at"`
+	MaxParticipants int32     `json:"max_participants"`
+	Status          string    `json:"status"`
+}
+
+type GuidedProgram struct {
+	ID        uuid.UUID `json:"id"`
+	Slug      string    `json:"slug"`
+	Locale    string    `json:"locale"`
+	Title     string    `json:"title"`
+	Steps     []byte    `json:"steps"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type GuidedProgress struct {
+	UserID        uuid.UUID `json:"user_id"`
+	ProgramID     uuid.UUID `json:"program_id"`
+	CompletedStep int32     `json:"completed_step"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
+type IntakeForm struct {
+	Version     int32     `json:"version"`
+	Schema      []byte    `json:"schema"`
+	PublishedAt time.Time `json:"published_at"`
+}
+
+type IntakeResponse struct {
+	ID          uuid.UUID          `json:"id"`
+	UserID      uuid.UUID          `json:"user_id"`
+	Version     int32              `json:"version"`
+	AnswersEnc  []byte             `json:"answers_enc"`
+	RiskLevel   int32              `json:"risk_level"`
+	Status      string             `json:"status"`
+	SubmittedAt pgtype.Timestamptz `json:"submitted_at"`
+	UpdatedAt   time.Time          `json:"updated_at"`
+}
+
+type JournalEntry struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	BodyEnc   []byte    `json:"body_enc"`
+	Shared    bool      `json:"shared"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type MatchSuggestion struct {
+	ID             uuid.UUID      `json:"id"`
+	ClientID       uuid.UUID      `json:"client_id"`
+	PractitionerID uuid.UUID      `json:"practitioner_id"`
+	Score          pgtype.Numeric `json:"score"`
+	Reasons        []byte         `json:"reasons"`
+	ShownAt        time.Time      `json:"shown_at"`
+	Chosen         bool           `json:"chosen"`
+}
+
+type Message struct {
+	ID        uuid.UUID          `json:"id"`
+	RoomID    uuid.UUID          `json:"room_id"`
+	SenderID  uuid.UUID          `json:"sender_id"`
+	BodyEnc   []byte             `json:"body_enc"`
+	Kind      string             `json:"kind"`
+	Flagged   bool               `json:"flagged"`
+	ReadAt    pgtype.Timestamptz `json:"read_at"`
+	CreatedAt time.Time          `json:"created_at"`
+}
+
 type MfaFactor struct {
 	ID               uuid.UUID          `json:"id"`
 	UserID           uuid.UUID          `json:"user_id"`
@@ -89,6 +315,14 @@ type MfaFactor struct {
 	RecoveryCodesEnc []byte             `json:"recovery_codes_enc"`
 	VerifiedAt       pgtype.Timestamptz `json:"verified_at"`
 	CreatedAt        time.Time          `json:"created_at"`
+}
+
+type MoodEntry struct {
+	ID        uuid.UUID `json:"id"`
+	UserID    uuid.UUID `json:"user_id"`
+	Value     int32     `json:"value"`
+	Shared    bool      `json:"shared"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type Notification struct {
@@ -121,6 +355,58 @@ type OncallRoster struct {
 	CreatedAt    time.Time `json:"created_at"`
 }
 
+type Order struct {
+	ID             uuid.UUID `json:"id"`
+	UserID         uuid.UUID `json:"user_id"`
+	PlanID         uuid.UUID `json:"plan_id"`
+	AmountCents    int64     `json:"amount_cents"`
+	Currency       string    `json:"currency"`
+	PayhereOrderID string    `json:"payhere_order_id"`
+	Status         string    `json:"status"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type OrgAccessCode struct {
+	Code      string    `json:"code"`
+	ProgramID uuid.UUID `json:"program_id"`
+	MaxUses   int32     `json:"max_uses"`
+	UsedCount int32     `json:"used_count"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type OrgEligibilityHash struct {
+	ProgramID uuid.UUID `json:"program_id"`
+	IDBidx    string    `json:"id_bidx"`
+}
+
+type OrgEnrollment struct {
+	ProgramID  uuid.UUID          `json:"program_id"`
+	UserID     uuid.UUID          `json:"user_id"`
+	EnrolledAt time.Time          `json:"enrolled_at"`
+	RevokedAt  pgtype.Timestamptz `json:"revoked_at"`
+}
+
+type OrgProgram struct {
+	ID               uuid.UUID          `json:"id"`
+	OrgID            uuid.UUID          `json:"org_id"`
+	CreditsPerMember int32              `json:"credits_per_member"`
+	PeriodDays       int32              `json:"period_days"`
+	TierCap          string             `json:"tier_cap"`
+	EligibilityMode  string             `json:"eligibility_mode"`
+	BudgetCapCents   int64              `json:"budget_cap_cents"`
+	SpentCents       int64              `json:"spent_cents"`
+	StartsAt         time.Time          `json:"starts_at"`
+	EndsAt           pgtype.Timestamptz `json:"ends_at"`
+}
+
+type Organization struct {
+	ID             uuid.UUID `json:"id"`
+	Kind           string    `json:"kind"`
+	Name           string    `json:"name"`
+	BillingContact string    `json:"billing_contact"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
 type PasswordResetToken struct {
 	ID        uuid.UUID          `json:"id"`
 	UserID    uuid.UUID          `json:"user_id"`
@@ -128,6 +414,43 @@ type PasswordResetToken struct {
 	ExpiresAt time.Time          `json:"expires_at"`
 	UsedAt    pgtype.Timestamptz `json:"used_at"`
 	CreatedAt time.Time          `json:"created_at"`
+}
+
+type PaymentEvent struct {
+	ID              uuid.UUID `json:"id"`
+	ProviderEventID string    `json:"provider_event_id"`
+	Payload         []byte    `json:"payload"`
+	ProcessedAt     time.Time `json:"processed_at"`
+}
+
+type PayoutItem struct {
+	ID             uuid.UUID `json:"id"`
+	PeriodID       uuid.UUID `json:"period_id"`
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	AppointmentID  uuid.UUID `json:"appointment_id"`
+	GrossCents     int64     `json:"gross_cents"`
+	SharePct       int32     `json:"share_pct"`
+	NetCents       int64     `json:"net_cents"`
+	Status         string    `json:"status"`
+}
+
+type PayoutPeriod struct {
+	ID        uuid.UUID `json:"id"`
+	PeriodKey string    `json:"period_key"`
+	Status    string    `json:"status"`
+	CreatedAt time.Time `json:"created_at"`
+}
+
+type Plan struct {
+	ID         uuid.UUID `json:"id"`
+	Kind       string    `json:"kind"`
+	Credits    int32     `json:"credits"`
+	PeriodDays int32     `json:"period_days"`
+	PriceCents int64     `json:"price_cents"`
+	Currency   string    `json:"currency"`
+	Tier       string    `json:"tier"`
+	Active     bool      `json:"active"`
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 type PlatformConfig struct {
@@ -146,6 +469,12 @@ type PlatformConfigHistory struct {
 	Reason    string      `json:"reason"`
 	UpdatedBy pgtype.UUID `json:"updated_by"`
 	UpdatedAt time.Time   `json:"updated_at"`
+}
+
+type PractitionerBankDetail struct {
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	DetailsEnc     []byte    `json:"details_enc"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 type PractitionerCredential struct {
@@ -201,6 +530,16 @@ type PractitionerSpecialty struct {
 	Code           string    `json:"code"`
 }
 
+type QaAudit struct {
+	ID            uuid.UUID `json:"id"`
+	AppointmentID uuid.UUID `json:"appointment_id"`
+	AuditorID     uuid.UUID `json:"auditor_id"`
+	Rubric        []byte    `json:"rubric"`
+	Score         int32     `json:"score"`
+	FindingsEnc   []byte    `json:"findings_enc"`
+	CreatedAt     time.Time `json:"created_at"`
+}
+
 type RiskFlag struct {
 	ID              uuid.UUID          `json:"id"`
 	ClientID        uuid.UUID          `json:"client_id"`
@@ -215,11 +554,54 @@ type RiskFlag struct {
 	ClosedAt        pgtype.Timestamptz `json:"closed_at"`
 }
 
+type Room struct {
+	ID             uuid.UUID `json:"id"`
+	ClientID       uuid.UUID `json:"client_id"`
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	DekWrapped     []byte    `json:"dek_wrapped"`
+	Active         bool      `json:"active"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
 type SafetyPlan struct {
 	ClientID  uuid.UUID `json:"client_id"`
 	BodyEnc   []byte    `json:"body_enc"`
 	UpdatedBy uuid.UUID `json:"updated_by"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type SessionFeedback struct {
+	ID             uuid.UUID `json:"id"`
+	AppointmentID  uuid.UUID `json:"appointment_id"`
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	Rating         int32     `json:"rating"`
+	Comment        string    `json:"comment"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type Subscription struct {
+	ID                       uuid.UUID `json:"id"`
+	UserID                   uuid.UUID `json:"user_id"`
+	PlanID                   uuid.UUID `json:"plan_id"`
+	PayhereRecurringTokenEnc []byte    `json:"payhere_recurring_token_enc"`
+	Status                   string    `json:"status"`
+	CurrentPeriodEnd         time.Time `json:"current_period_end"`
+	CreatedAt                time.Time `json:"created_at"`
+}
+
+type SupervisionLink struct {
+	SupervisorID   uuid.UUID `json:"supervisor_id"`
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	Active         bool      `json:"active"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+type SupervisionSession struct {
+	ID             uuid.UUID `json:"id"`
+	SupervisorID   uuid.UUID `json:"supervisor_id"`
+	PractitionerID uuid.UUID `json:"practitioner_id"`
+	HeldAt         time.Time `json:"held_at"`
+	NotesEnc       []byte    `json:"notes_enc"`
 }
 
 type User struct {

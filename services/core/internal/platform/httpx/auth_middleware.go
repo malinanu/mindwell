@@ -136,6 +136,7 @@ var publicPaths = map[string]bool{
 	"/v1/auth/password/reset":         true,
 	"/v1/auth/password/reset/confirm": true,
 	"/v1/consents/documents":          true,
+	"/v1/intake/form":                 true,
 	"/v1/help/resources":              true,
 	"/v1/practitioners":               true,
 	"/v1/practitioners/:id":           true,

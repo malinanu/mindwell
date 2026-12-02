@@ -17,34 +17,48 @@ type Querier interface {
 	AppendCrisisAction(ctx context.Context, arg AppendCrisisActionParams) error
 	ApprovePractitioner(ctx context.Context, arg ApprovePractitionerParams) (PractitionerProfile, error)
 	CloseRiskFlag(ctx context.Context, arg CloseRiskFlagParams) (RiskFlag, error)
+	CountOrgEnrolled(ctx context.Context, orgID uuid.UUID) (int32, error)
+	CreateArticle(ctx context.Context, arg CreateArticleParams) (Article, error)
 	CreateCrisisEvent(ctx context.Context, arg CreateCrisisEventParams) (CrisisEvent, error)
 	CreateNotification(ctx context.Context, arg CreateNotificationParams) (Notification, error)
+	CreateOrgAccessCode(ctx context.Context, arg CreateOrgAccessCodeParams) (OrgAccessCode, error)
+	CreateOrgProgram(ctx context.Context, arg CreateOrgProgramParams) (OrgProgram, error)
+	CreateOrganization(ctx context.Context, arg CreateOrganizationParams) (Organization, error)
 	CreatePasswordResetToken(ctx context.Context, arg CreatePasswordResetTokenParams) (PasswordResetToken, error)
 	CreateRiskFlag(ctx context.Context, arg CreateRiskFlagParams) (RiskFlag, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (AuthSession, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteUserMFAFactors(ctx context.Context, userID uuid.UUID) error
 	EscalateRiskFlag(ctx context.Context, id uuid.UUID) (RiskFlag, error)
+	GetArticleByID(ctx context.Context, id uuid.UUID) (Article, error)
 	GetConsentDocumentByID(ctx context.Context, id uuid.UUID) (ConsentDocument, error)
 	GetLatestAuditHash(ctx context.Context) (GetLatestAuditHashRow, error)
 	GetLatestConsentDocuments(ctx context.Context, arg GetLatestConsentDocumentsParams) ([]ConsentDocument, error)
 	GetMFAFactor(ctx context.Context, arg GetMFAFactorParams) (MfaFactor, error)
 	GetNotificationPreferences(ctx context.Context, userID uuid.UUID) (NotificationPreference, error)
+	GetOrgAccessCode(ctx context.Context, code string) (OrgAccessCode, error)
+	GetOrgProgram(ctx context.Context, id uuid.UUID) (OrgProgram, error)
+	GetOrganization(ctx context.Context, id uuid.UUID) (Organization, error)
 	GetPasswordResetTokenByHash(ctx context.Context, tokenHash string) (PasswordResetToken, error)
 	GetPractitionerProfile(ctx context.Context, userID uuid.UUID) (PractitionerProfile, error)
+	GetPublishedArticleBySlug(ctx context.Context, arg GetPublishedArticleBySlugParams) (Article, error)
 	GetRiskFlag(ctx context.Context, id uuid.UUID) (RiskFlag, error)
 	GetSessionByTokenHash(ctx context.Context, tokenHash string) (AuthSession, error)
 	GetUserByEmailBlindIndex(ctx context.Context, emailBidx pgtype.Text) (User, error)
 	GetUserByID(ctx context.Context, id uuid.UUID) (User, error)
 	GetUserByPhoneBlindIndex(ctx context.Context, phoneBidx pgtype.Text) (User, error)
+	IncrementOrgAccessCodeUsed(ctx context.Context, code string) (OrgAccessCode, error)
+	IncrementOrgProgramSpent(ctx context.Context, arg IncrementOrgProgramSpentParams) (OrgProgram, error)
 	InsertAuditLog(ctx context.Context, arg InsertAuditLogParams) (AuditLog, error)
 	InsertPlatformConfigHistory(ctx context.Context, arg InsertPlatformConfigHistoryParams) error
 	InsertPractitionerCredential(ctx context.Context, arg InsertPractitionerCredentialParams) (PractitionerCredential, error)
 	InsertPractitionerReview(ctx context.Context, arg InsertPractitionerReviewParams) (PractitionerReview, error)
 	ListActiveSessionsByUser(ctx context.Context, userID uuid.UUID) ([]AuthSession, error)
+	ListAllArticles(ctx context.Context, arg ListAllArticlesParams) ([]Article, error)
 	ListAuditLogAsc(ctx context.Context, arg ListAuditLogAscParams) ([]AuditLog, error)
 	ListPlatformConfigs(ctx context.Context) ([]PlatformConfig, error)
 	ListPractitionersByStatus(ctx context.Context, dollar_1 string) ([]PractitionerProfile, error)
+	ListPublishedArticles(ctx context.Context, arg ListPublishedArticlesParams) ([]Article, error)
 	ListRiskFlags(ctx context.Context, dollar_1 string) ([]RiskFlag, error)
 	ListUserActiveConsentRecords(ctx context.Context, userID uuid.UUID) ([]ListUserActiveConsentRecordsRow, error)
 	ListUserRoles(ctx context.Context, userID uuid.UUID) ([]UserRole, error)
@@ -60,7 +74,9 @@ type Querier interface {
 	RevokeAllUserSessions(ctx context.Context, userID uuid.UUID) error
 	RevokeSession(ctx context.Context, arg RevokeSessionParams) error
 	SearchActivePractitioners(ctx context.Context, arg SearchActivePractitionersParams) ([]PractitionerProfile, error)
+	SetArticlePublished(ctx context.Context, arg SetArticlePublishedParams) (Article, error)
 	TouchSession(ctx context.Context, arg TouchSessionParams) error
+	UpdateArticle(ctx context.Context, arg UpdateArticleParams) (Article, error)
 	UpdateMFARecoveryCodes(ctx context.Context, arg UpdateMFARecoveryCodesParams) error
 	UpdateNotificationStatus(ctx context.Context, arg UpdateNotificationStatusParams) error
 	UpdateSessionActiveRole(ctx context.Context, arg UpdateSessionActiveRoleParams) error
@@ -69,6 +85,8 @@ type Querier interface {
 	UpdateUserStatus(ctx context.Context, arg UpdateUserStatusParams) error
 	UpsertMFAFactor(ctx context.Context, arg UpsertMFAFactorParams) (MfaFactor, error)
 	UpsertNotificationPreferences(ctx context.Context, arg UpsertNotificationPreferencesParams) (NotificationPreference, error)
+	UpsertOrgEligibilityHash(ctx context.Context, arg UpsertOrgEligibilityHashParams) error
+	UpsertOrgEnrollment(ctx context.Context, arg UpsertOrgEnrollmentParams) error
 	UpsertPlatformConfig(ctx context.Context, arg UpsertPlatformConfigParams) (PlatformConfig, error)
 	UpsertPractitionerProfile(ctx context.Context, arg UpsertPractitionerProfileParams) (PractitionerProfile, error)
 	VerifyMFAFactor(ctx context.Context, arg VerifyMFAFactorParams) error

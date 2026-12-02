@@ -5,15 +5,36 @@
     "getHelpNow": "Get help now",
     "notEmergency": "MindWell is not an emergency service.",
     "languageLabel": "Language",
+    "skipToContent": "Skip to main content",
     "nav": {
       "home": "Home",
+      "practitioners": "Practitioners",
+      "resources": "Resources",
       "client": "Client Space",
       "practitioner": "Practitioner Portal",
       "admin": "Admin Console",
       "privacy": "Privacy & PDPA",
       "signIn": "Sign in",
-      "getStarted": "Begin confidentially"
+      "getStarted": "Begin confidentially",
+      "primaryAria": "Primary navigation",
+      "mobileAria": "Mobile navigation",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "workspacesLabel": "Workspaces"
     }
+  },
+  "Footer": {
+    "pdpaSummary": "Aligned with Sri Lanka PDPA No. 9 of 2022. Notes and messages are envelope-encrypted at rest with audited staff access.",
+    "platformHeading": "Platform",
+    "applyPractitioner": "Apply as a practitioner",
+    "crisisHeading": "24/7 Sri Lanka Crisis Lines",
+    "copyright": "© 2026 MindWell Sri Lanka. Adults 18+."
+  },
+  "NotFound": {
+    "title": "This page could not be found",
+    "description": "The link may have moved or is no longer available. Return home or browse verified practitioners.",
+    "backHome": "Return home",
+    "browsePractitioners": "Browse practitioners"
   },
   "Crisis": {
     "title": "Immediate crisis support in Sri Lanka",
@@ -33,13 +54,164 @@
     "heroSubtitle": "Connect with verified clinical psychologists, counsellors, coaches, and spiritual mentors by message, voice, video, or Sri Lankan Sign Language — protected under Sri Lanka PDPA standards.",
     "ctaPrimary": "Start your intake",
     "ctaSecondary": "Browse verified practitioners",
+    "heroImageAlt": "Calm Sri Lankan courtyard sanctuary illustration in warm alabaster and botanical teal",
+    "trustPdpaValue": "PDPA 2027",
+    "trustPdpaLabel": "Aligned",
+    "trustLangLabel": "Trilingual Care",
+    "trustAgeLabel": "Verified Adults",
+    "modalitiesTitle": "Support shaped around how you feel comfortable sharing",
+    "modalitiesSubtitle": "Switch modalities as your needs change, with verified professionals across Sri Lanka.",
+    "bentoRoomTitle": "24/7 Private Care Room",
+    "bentoRoomDesc": "A continuous, envelope-encrypted space to write between sessions, reflect on exercises, and stay connected with your practitioner.",
+    "bentoVideoTitle": "Live Video Sessions",
+    "bentoVideoDesc": "Low-latency, self-hosted video rooms designed to work reliably across Sri Lankan mobile and broadband connections.",
+    "bentoVoiceTitle": "Voice Counselling",
+    "bentoVoiceDesc": "Audio-first sessions when privacy or bandwidth makes video impractical.",
+    "bentoTextTitle": "Structured Messaging",
+    "bentoTextDesc": "Thoughtful asynchronous check-ins in Sinhala, Tamil, or English.",
+    "bentoSlslTitle": "Sri Lankan Sign Language",
+    "bentoSlslDesc": "Three-party video rooms supporting accredited SLSL interpreters.",
+    "journeyImageAlt": "Editorial still life of a ceramic teacup and linen journal in soft morning light",
+    "journeyTitle": "A clear, unhurried path into care",
+    "journeySubtitle": "No cold directories or guesswork. Start at your own pace in your preferred language.",
+    "step1Title": "Complete your confidential intake",
+    "step1Desc": "Share your goals, language preference, and comfort level in a private, save-as-you-go questionnaire.",
+    "step2Title": "Match in Sinhala, Tamil, or English",
+    "step2Desc": "Review verified clinical and non-clinical practitioners clearly labelled by credential tier.",
+    "step3Title": "Meet in your private room",
+    "step3Desc": "Book with session credits and join via text, voice, video, or sign language.",
+    "privacyImageAlt": "Architectural frosted glass and warm timber screen evoking privacy and sanctuary",
     "pillarsTitle": "Built on clinical safety and privacy",
     "pillar1Title": "Clinical & non-clinical clarity",
     "pillar1Desc": "Every practitioner profile clearly displays clinical or non-clinical credentials, verified before activation.",
     "pillar2Title": "Envelope-encrypted records",
     "pillar2Desc": "Notes, intake answers, and messages are encrypted at rest with per-room keys and audited access.",
     "pillar3Title": "Three languages, one standard",
-    "pillar3Desc": "Full care journeys in Sinhala, Tamil, and English, including sign-language-accessible sessions."
+    "pillar3Desc": "Full care journeys in Sinhala, Tamil, and English, including sign-language-accessible sessions.",
+    "closingTitle": "Ready when you are",
+    "closingSubtitle": "Create a confidential account in under two minutes or explore our verified directory first.",
+    "closingSecondary": "Read our PDPA notice",
+    "selectorPrompt": "What type of support are you looking for?",
+    "selector": {
+      "individual": {
+        "title": "Individual",
+        "subtitle": "For myself · 18+"
+      },
+      "couples": {
+        "title": "Couples & Family",
+        "subtitle": "For me and my partner"
+      },
+      "young_adult": {
+        "title": "Young Adult",
+        "subtitle": "University & early career (18+)"
+      },
+      "sponsored": {
+        "title": "Employer or NGO",
+        "subtitle": "Redeem a sponsored code"
+      },
+      "sponsoredCta": "Redeem access code"
+    },
+    "trustStrip": {
+      "languagesVal": "EN · සිංහල · தமிழ்",
+      "languagesDesc": "Full care journeys + SLSL",
+      "credentialsVal": "Verified Tiers",
+      "credentialsDesc": "Clinical & non-clinical clarity",
+      "privacyVal": "PDPA 2027",
+      "privacyDesc": "Envelope-encrypted & audited",
+      "pricingVal": "Transparent LKR",
+      "pricingDesc": "PayHere bundles & sponsored codes"
+    },
+    "topics": {
+      "eyebrow": "Areas of support",
+      "title": "Support for what you are carrying right now",
+      "subtitle": "Explore common focus areas across our verified clinical psychologists, counsellors, and coaches.",
+      "focusLabel": "Focus area",
+      "cta": "Browse matching practitioners",
+      "items": {
+        "anxiety": {
+          "label": "Anxiety & Panic",
+          "desc": "Evidence-based CBT and grounding strategies for persistent worry, panic episodes, and social anxiety."
+        },
+        "depression": {
+          "label": "Low Mood & Depression",
+          "desc": "Structured, compassionate care to rebuild daily momentum, self-compassion, and emotional steadiness."
+        },
+        "burnout": {
+          "label": "Work & Burnout",
+          "desc": "Navigate high-pressure workplaces, boundary setting, and chronic exhaustion with practical pacing."
+        },
+        "grief": {
+          "label": "Grief & Loss",
+          "desc": "Unhurried space to process bereavement, family change, or major life loss in your preferred language."
+        },
+        "relationships": {
+          "label": "Relationships & Family",
+          "desc": "Work through communication breakdowns, family expectations, and interpersonal conflict constructively."
+        },
+        "trauma": {
+          "label": "Trauma Recovery",
+          "desc": "Trauma-informed clinical support delivered at a pace that prioritizes emotional safety and stability."
+        },
+        "sleep": {
+          "label": "Sleep & Stress",
+          "desc": "Address insomnia, racing thoughts, and nervous-system overload with structured behavioural guidance."
+        },
+        "transitions": {
+          "label": "Life Transitions",
+          "desc": "Support through university, migration, career shifts, or caregiving responsibilities."
+        }
+      }
+    },
+    "plans": {
+      "eyebrow": "Flexible access in Sri Lanka",
+      "title": "Transparent LKR pricing and sponsored pathways",
+      "subtitle": "Start with pay-per-session or discounted credit bundles, or activate sponsored sessions from your employer, university, or NGO.",
+      "personalBadge": "Personal Care",
+      "personalTitle": "Pay-per-session or Credit Bundles",
+      "personalDesc": "Pay securely in LKR via PayHere with discreet receipts that never reveal clinical details.",
+      "personalPoint1": "Switch practitioners anytime at no extra cost",
+      "personalPoint2": "24/7 envelope-encrypted Care Room included",
+      "personalPoint3": "Choose text, voice, video, or SLSL sessions",
+      "personalCta": "View plans & billing",
+      "sponsoredBadge": "Partner & Employer Access",
+      "sponsoredTitle": "Sponsored Access Codes",
+      "sponsoredDesc": "Redeem an access code provided by your Sri Lankan employer, university, or partner NGO.",
+      "sponsoredPoint1": "Instant credit activation with zero card required",
+      "sponsoredPoint2": "Your employer never sees your identity or notes",
+      "sponsoredPoint3": "Same verified clinical and non-clinical network",
+      "sponsoredCta": "Redeem an access code"
+    },
+    "faq": {
+      "eyebrow": "Questions answered",
+      "title": "Frequently asked questions",
+      "subtitle": "Clear answers on credentials, privacy, switching practitioners, and emergency boundaries.",
+      "items": {
+        "q1": {
+          "question": "Who are the practitioners on MindWell?",
+          "answer": "MindWell separates Clinical Psychologists and Psychiatrists from Counsellors, Coaches, and Spiritual Mentors. Every practitioner completes credential verification before their profile becomes active."
+        },
+        "q2": {
+          "question": "What if I do not click with my matched practitioner?",
+          "answer": "You can switch to another verified practitioner at any time at no extra cost. Your remaining session credits stay in your wallet."
+        },
+        "q3": {
+          "question": "How is my privacy protected under Sri Lanka's PDPA?",
+          "answer": "Clinical notes, intake answers, and Care Room messages are envelope-encrypted at rest (AES-256-GCM), staff reads are logged in an immutable audit trail, and we run zero third-party ad trackers or analytics."
+        },
+        "q4": {
+          "question": "How much does therapy cost?",
+          "answer": "Pricing is displayed transparently in Sri Lankan Rupees (LKR) via PayHere with flexible single sessions and multi-session bundles, or free activation if you have an employer or NGO code."
+        },
+        "q5": {
+          "question": "Can I attend sessions in Sinhala, Tamil, or Sign Language?",
+          "answer": "Yes. Filter practitioners by Sinhala, Tamil, English, or Sri Lankan Sign Language (SLSL) interpreter-supported video rooms."
+        },
+        "q6": {
+          "question": "Is MindWell an emergency or crisis service?",
+          "answer": "No. If you or someone with you is in immediate danger, please call 1333 (CCCline), 1926 (NIMH), 011 269 2909 (Sumithrayo), 1990 (Suwa Seriya), or 119 immediately."
+        }
+      }
+    }
   },
   "Shells": {
     "clientTitle": "Client Care Space",
@@ -51,6 +223,11 @@
     "statusReady": "Wave 2 Identity & Governance active"
   },
   "Auth": {
+    "trustPanelTitle": "Confidentiality built for Sri Lanka",
+    "trustPanelBody": "Your intake, messages, and records are protected with AES-256-GCM envelope encryption at rest, audited access controls, and zero third-party ad trackers.",
+    "trustPanelFooter": "Protected under Sri Lanka PDPA No. 9 of 2022.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "signupTitle": "Create your confidential account",
     "signupSubtitle": "MindWell is available to adults aged 18 and over.",
     "loginTitle": "Sign in to MindWell",
@@ -89,7 +266,9 @@
     "successSignedIn": "Signed in. Redirecting to your space...",
     "successResetQueued": "If an account exists, reset instructions have been sent.",
     "successResetConfirmed": "Password updated. You can now sign in.",
-    "errorGeneric": "Unable to complete your request. Please check your details and try again."
+    "errorGeneric": "Unable to complete your request. Please check your details and try again.",
+    "errorServiceUnavailable": "Unable to reach the MindWell server right now. Please make sure the backend service is running and try again.",
+    "passwordHint": "Use at least 10 characters."
   },
   "Privacy": {
     "title": "Privacy Notice & Sri Lanka PDPA Rights",
@@ -118,16 +297,44 @@
   "Admin": {
     "navUsers": "User management",
     "navConfig": "Platform configuration",
+    "navOperations": "Assignments & Consents",
     "navAudit": "Audit log",
     "searchPlaceholder": "Exact email or phone number",
     "searchAction": "Search",
+    "viewSessionsAction": "Sessions",
+    "sessionsHeading": "Active sessions for {userId}",
+    "sessionsEmpty": "No active sessions found.",
     "suspendAction": "Suspend",
     "reactivateAction": "Reactivate",
     "resetMfaAction": "Reset MFA",
+    "configRefresh": "Load saved configs",
+    "configLocaleLabel": "Locale",
+    "helpNoticeLabel": "Emergency notice",
+    "keywordsHint": "comma-separated",
+    "retAuditDaysLabel": "Audit log days",
+    "retNotesDaysLabel": "Session notes days",
+    "retGraceDaysLabel": "Account deletion grace days",
     "configKeyLabel": "Config key",
     "configValueLabel": "JSON value",
     "configReasonLabel": "Change reason",
     "configSave": "Save config",
+    "configSaveRaw": "Save raw JSON",
+    "configSaveError": "Failed to save configuration.",
+    "configSavedMessage": "Saved {key} (version {version}).",
+    "reassignHeading": "Reassign care assignment",
+    "assignmentIdLabel": "Assignment ID",
+    "newPractitionerIdLabel": "New practitioner ID",
+    "reassignReasonLabel": "Reason",
+    "reassignAction": "Reassign",
+    "reassignSuccess": "Assignment {id} reassigned.",
+    "reassignError": "Failed to reassign assignment.",
+    "consentPublishHeading": "Publish consent document",
+    "consentKindLabel": "Document kind",
+    "consentTitleLabel": "Title",
+    "consentBodyLabel": "Markdown body",
+    "consentPublishAction": "Publish new version",
+    "consentPublishSuccess": "Published version {version}.",
+    "consentPublishError": "Failed to publish consent document.",
     "auditFilterEntity": "Filter by entity",
     "auditFilterAction": "Filter by action",
     "auditRefresh": "Load entries",
@@ -139,6 +346,7 @@
     "directoryTitle": "Verified practitioners",
     "directorySubtitle": "Every practitioner is verified before activation. Profiles clearly show clinical or non-clinical credentials.",
     "searchPlaceholder": "Search by name or specialty",
+    "searchAction": "Search",
     "clinicalBadge": "Clinical",
     "nonClinicalBadge": "Non-clinical",
     "filterAll": "All",
@@ -158,8 +366,28 @@
     "submitApplication": "Submit application",
     "applicationSubmitted": "Application submitted for verification.",
     "verifyQueueTitle": "Practitioner verification queue",
+    "loadQueueAction": "Load pending queue",
+    "emptyVerifyQueue": "No pending practitioner applications.",
     "approveAction": "Approve",
-    "rejectAction": "Reject"
+    "rejectAction": "Reject",
+    "profileHeading": "Update practitioner profile",
+    "profileSaveAction": "Save profile",
+    "profileSaved": "Profile updated.",
+    "profileError": "Failed to update profile.",
+    "availabilityHeading": "Weekly availability",
+    "availabilityAddRule": "Add rule",
+    "availabilitySaveAction": "Save availability",
+    "availabilitySaved": "Availability updated.",
+    "availabilityError": "Failed to update availability.",
+    "credentialHeading": "Upload credential document",
+    "credentialTypeLabel": "Credential type",
+    "credentialIssuerLabel": "Issuer",
+    "credentialNumberLabel": "Registration number",
+    "credentialFilenameLabel": "Filename",
+    "credentialBase64Label": "Document base64",
+    "credentialSaveAction": "Upload credential",
+    "credentialSaved": "Credential uploaded and scanned.",
+    "credentialError": "Failed to upload credential."
   },
   "Safety": {
     "consoleTitle": "Crisis response console",
@@ -173,33 +401,69 @@
   "Care": {
     "walletTitle": "Session credits wallet",
     "walletBalanceLabel": "Available session credits",
+    "walletEmpty": "No credit ledger entries yet.",
     "intakeTitle": "Confidential intake",
     "intakeSaveDraft": "Save draft",
     "intakeSubmit": "Submit intake",
+    "intakeSubmitted": "Intake submitted.",
+    "intakeDraftSaved": "Draft saved.",
+    "intakeEmpty": "No intake questions available right now.",
+    "intakePrev": "Previous",
+    "intakeNext": "Next",
     "matchingTitle": "Recommended practitioners",
+    "matchingSubtitle": "Personalized recommendations based on your intake preferences and clinical safety.",
     "matchingChoose": "Choose practitioner",
+    "matchingChosen": "Practitioner selected.",
+    "matchingEmpty": "No practitioner suggestions available yet.",
+    "matchingReasonsLabel": "Why this match",
+    "matchingLanguagesLabel": "Languages",
+    "matchingSpecialtiesLabel": "Specialties",
+    "matchingExperience": "{years} yrs experience",
+    "matchingSwitchBtn": "Switch practitioner",
+    "matchingSwitchReasonLabel": "Reason for switching (optional)",
+    "matchingSwitchReasonPlaceholder": "e.g., Looking for a different schedule or approach",
+    "matchingSwitched": "Switched to your new practitioner and opened a fresh care room.",
+    "matchingError": "Could not update practitioner selection right now.",
+    "matchingReasonVerifiedClinical": "Verified clinical practitioner",
+    "matchingReasonLanguage": "Speaks {value}",
+    "matchingReasonSpecialty": "Specializes in {value}",
     "appointmentsTitle": "Upcoming & past sessions",
     "appointmentsCancel": "Cancel session",
+    "appointmentsEmpty": "No sessions booked yet.",
     "roomTitle": "24/7 private care room",
     "roomResponseWindow": "Usually replies within 24 hours on weekdays.",
     "roomSend": "Send",
-    "roomPlaceholder": "Write a message..."
+    "roomPlaceholder": "Write a message...",
+    "roomEmpty": "Your private room is ready. Send a message whenever you are ready."
   },
   "Wave56": {
     "billingTitle": "Plans & receipts",
     "billingCheckout": "Pay with PayHere",
+    "billingCheckoutStarted": "Checkout initiated.",
     "invoicesTitle": "Discreet receipts",
+    "invoicesEmpty": "No receipts recorded yet.",
     "wellnessTitle": "Assessments, mood & private journal",
     "moodLabel": "Daily mood (1–5)",
+    "moodSaved": "Mood logged.",
     "journalLabel": "Private encrypted journal",
+    "journalSaved": "Journal entry saved.",
     "saveMood": "Log mood",
     "saveJournal": "Save entry",
     "articlesTitle": "Mental health resources",
+    "articlesSubtitle": "Evidence-informed guides in Sinhala, Tamil, and English.",
+    "articlesEmpty": "No articles published in this language yet.",
+    "articlesReadMore": "Read article →",
+    "articlesBackToList": "Back to all articles",
     "privacyExportTitle": "Your PDPA data requests",
     "requestExport": "Request data export",
+    "privacyRequestsEmpty": "No data requests submitted yet.",
     "notesTitle": "Clinical notes (SOAP)",
+    "appointmentIdLabel": "Appointment ID",
+    "appointmentIdPlaceholder": "Appointment UUID",
     "saveDraft": "Save draft",
-    "signNote": "Sign note"
+    "signNote": "Sign note",
+    "noteDraftSaved": "Draft note saved.",
+    "noteSigned": "Note signed and locked."
   },
   "Orgs": {
     "enrollTitle": "Employer, NGO & Insurance Access",
@@ -208,10 +472,35 @@
     "enrollSubmit": "Activate credits",
     "enrolledSuccess": "Credits activated.",
     "portalTitle": "Organisation Utilisation",
-    "cohortSuppressed": "Metrics are suppressed when fewer than 10 members are enrolled to protect confidentiality."
+    "orgIdLabel": "Organisation ID",
+    "orgIdPlaceholder": "Organisation UUID",
+    "loadReport": "Load report",
+    "enrolledCountLabel": "Enrolled members",
+    "sessionsUsedLabel": "Sessions used",
+    "cohortSuppressed": "Metrics are suppressed when fewer than 10 members are enrolled to protect confidentiality.",
+    "createProgramHeading": "Create sponsored programme",
+    "creditsPerMemberLabel": "Credits per member",
+    "budgetCapLabel": "Budget cap (LKR cents)",
+    "tierCapLabel": "Tier cap",
+    "eligibilityModeLabel": "Eligibility mode",
+    "createProgramAction": "Create programme",
+    "programCreated": "Created programme",
+    "programError": "Failed to create programme.",
+    "orgIdRequired": "Enter an organisation ID first.",
+    "generateCodesHeading": "Generate access codes",
+    "programIdLabel": "Programme ID",
+    "codeCountLabel": "Count",
+    "maxUsesLabel": "Max uses per code",
+    "generateCodesAction": "Generate codes",
+    "codesError": "Failed to generate access codes.",
+    "programIdRequired": "Enter a programme ID first."
   },
   "Hub": {
+    "nextStepEyebrow": "Next step in your care",
+    "nextStepTitle": "Continue your confidential journey",
+    "nextStepDesc": "Complete your intake questionnaire or enter your 24/7 private care room.",
     "clientSectionTitle": "Care & Account Tools",
+    "clientAccountSectionTitle": "Credits, Billing & Privacy",
     "client": {
       "intakeTitle": "Clinical Intake",
       "intakeDesc": "Complete or update your private intake questionnaire.",
@@ -249,7 +538,150 @@
     "admin": {
       "crisis": "Crisis Escalations",
       "practitioners": "Practitioner Verification",
-      "orgs": "Organisations & Codes"
+      "orgs": "Organisations & Codes",
+      "cms": "Website CMS"
+    }
+  },
+  "Cms": {
+    "title": "Website Content CMS",
+    "subtitle": "Create, preview, and publish trilingual mental health articles in Sinhala, Tamil, and English.",
+    "newArticle": "New article",
+    "filterLocaleLabel": "Filter by locale",
+    "filterStatusLabel": "Filter by status",
+    "allLocales": "All locales",
+    "statusAll": "All statuses",
+    "statusPublished": "Published",
+    "statusDraft": "Draft",
+    "loading": "Loading articles...",
+    "empty": "No articles match the current filters.",
+    "editAction": "Edit",
+    "publishAction": "Publish",
+    "unpublishAction": "Unpublish",
+    "editHeading": "Edit article",
+    "createHeading": "Create article",
+    "writeTab": "Write",
+    "previewTab": "Preview",
+    "untitledPreview": "Untitled article",
+    "slugLabel": "URL slug",
+    "localeLabel": "Locale",
+    "titleLabel": "Title",
+    "tagsLabel": "Tags (comma-separated)",
+    "bodyLabel": "Markdown body",
+    "publishImmediately": "Publish immediately",
+    "saving": "Saving...",
+    "updateAction": "Save changes",
+    "createAction": "Create article",
+    "cancelEdit": "Cancel",
+    "saveError": "Unable to save article. Check slug/locale uniqueness and required fields.",
+    "createdSuccess": "Article created.",
+    "updatedSuccess": "Article updated.",
+    "publishedSuccess": "Article published.",
+    "unpublishedSuccess": "Article moved to draft."
+  },
+  "Onboarding": {
+    "eyebrow": "Confidential guided intake",
+    "title": "Let’s understand what you need",
+    "subtitle": "One calm question at a time. No long forms — your answers help us match you safely.",
+    "chapterProgress": "Chapter {current} of {total}",
+    "stepCounter": "{step} of {total}",
+    "back": "Back",
+    "continue": "Continue",
+    "saveDraft": "Save draft",
+    "draftSaved": "Draft saved to your account.",
+    "privacyNote": "Private & PDPA-aligned · No ad tracking",
+    "chapters": {
+      "path": "Care Path & Focus",
+      "wellbeing": "Wellbeing & Readiness",
+      "preferences": "Practitioner & Session",
+      "account": "Your Confidential Account"
+    },
+    "options": {
+      "care_path": {
+        "individual": { "title": "Individual", "subtitle": "One-on-one support for myself (18+)" },
+        "couples": { "title": "Couples & Family", "subtitle": "Guidance for my partner, family, or relationship" },
+        "young_adult": { "title": "Young Adult", "subtitle": "University, early career & life transitions (18+)" }
+      },
+      "reason": {
+        "anxiety": { "title": "Anxiety & worry", "subtitle": "Racing thoughts, panic, or feeling on edge" },
+        "depression": { "title": "Low mood or depression", "subtitle": "Persistent sadness, numbness, or low energy" },
+        "stress": { "title": "Stress & burnout", "subtitle": "Work pressure, exhaustion, or overwhelm" },
+        "relationships": { "title": "Relationships", "subtitle": "Partner, family, or interpersonal challenges" },
+        "grief": { "title": "Grief & loss", "subtitle": "Processing bereavement or major life change" },
+        "family_support": { "title": "Family expectations", "subtitle": "Navigating household or cultural pressures" }
+      },
+      "prior_therapy": {
+        "true": { "title": "Yes, I have", "subtitle": "I’ve spoken with a therapist or counsellor before" },
+        "false": { "title": "No, this is my first time", "subtitle": "I’m new to therapy or counselling" }
+      },
+      "sleep": {
+        "good": { "title": "Mostly restful", "subtitle": "I generally sleep through the night" },
+        "fair": { "title": "Up and down", "subtitle": "Some restless nights or trouble winding down" },
+        "poor": { "title": "Struggling to sleep", "subtitle": "Frequent waking, insomnia, or exhaustion" }
+      },
+      "mood_baseline": {
+        "1": { "title": "1 · Very heavy", "subtitle": "Struggling to get through the day" },
+        "2": { "title": "2 · Low", "subtitle": "Feeling weighed down most of the time" },
+        "3": { "title": "3 · Mixed", "subtitle": "Some okay moments, some difficult ones" },
+        "4": { "title": "4 · Steady", "subtitle": "Managing fairly well overall" },
+        "5": { "title": "5 · Grounded", "subtitle": "Feeling balanced and hopeful" }
+      },
+      "therapy_style": {
+        "structured": { "title": "Structured & goal-oriented", "subtitle": "Clear tools, exercises, and CBT-style steps" },
+        "reflective": { "title": "Deep & reflective", "subtitle": "Exploring patterns, emotions, and life story" },
+        "gentle_listener": { "title": "Warm & gentle listening", "subtitle": "A calm space to talk things through at my pace" },
+        "practical": { "title": "Practical & culturally grounded", "subtitle": "Actionable guidance rooted in daily Sri Lankan life" }
+      },
+      "self_harm": {
+        "never": { "title": "Not at all", "subtitle": "I haven’t had thoughts of harming myself" },
+        "sometimes": { "title": "Occasionally", "subtitle": "Fleeting thoughts, without intent to act" },
+        "often": { "title": "Frequently", "subtitle": "Having these thoughts often lately" },
+        "immediate_risk": { "title": "Right now / urgent", "subtitle": "I feel unsafe or at immediate risk" }
+      },
+      "language": {
+        "en": { "title": "English", "subtitle": "Sessions conducted in English" },
+        "si": { "title": "සිංහල (Sinhala)", "subtitle": "Sessions conducted in Sinhala" },
+        "ta": { "title": "தமிழ் (Tamil)", "subtitle": "Sessions conducted in Tamil" },
+        "any": { "title": "No preference", "subtitle": "Any of English, Sinhala, or Tamil" }
+      },
+      "approach": {
+        "clinical": { "title": "Clinical therapy", "subtitle": "Licensed clinical psychologist or psychiatrist" },
+        "eastern_religious": { "title": "Spiritual & Eastern guidance", "subtitle": "Mindfulness or faith-aligned counselling" },
+        "coaching": { "title": "Life & career coaching", "subtitle": "Non-clinical coaching for goals and habits" },
+        "any": { "title": "Open to recommendations", "subtitle": "Match me based on my needs" }
+      },
+      "modality": {
+        "video": { "title": "Video sessions", "subtitle": "Face-to-face over encrypted live video" },
+        "voice": { "title": "Voice calls", "subtitle": "Audio-only for privacy or low bandwidth" },
+        "text": { "title": "Messaging", "subtitle": "Asynchronous text check-ins in your care room" },
+        "sign_language": { "title": "Sri Lankan Sign Language", "subtitle": "Three-party video with an SLSL interpreter" }
+      },
+      "gender_pref": {
+        "no_preference": { "title": "No preference", "subtitle": "Show me the best fit regardless of gender" },
+        "female": { "title": "Female practitioner", "subtitle": "Prefer to work with a woman" },
+        "male": { "title": "Male practitioner", "subtitle": "Prefer to work with a man" }
+      },
+      "payment_route": {
+        "self": { "title": "Pay per session / plan", "subtitle": "PayHere card, bank, or subscription in LKR" },
+        "employer": { "title": "Employer wellness benefit", "subtitle": "Covered by my workplace programme" },
+        "sponsored": { "title": "NGO or community sponsorship", "subtitle": "Supported by a partner organisation" }
+      }
+    },
+    "crisisCard": {
+      "title": "You don’t have to carry this alone — free 24/7 support is available right now",
+      "body": "MindWell is not an emergency service, and we’ll make sure you’re only matched with a verified clinical practitioner. If you need immediate support, please reach out to a free Sri Lanka crisis line:",
+      "continueNote": "You can still continue below when you’re ready."
+    },
+    "account": {
+      "heading": "Create your confidential account (18+)",
+      "subheading": "We’ll save your intake securely, record your PDPA consents, and take you straight to your practitioner matches.",
+      "consentsHeading": "Informed consent & PDPA agreements",
+      "consentsLoading": "Loading consent documents...",
+      "consentsEmpty": "Unable to load consent documents right now.",
+      "consentMissingError": "Please review and accept all required consent notices before continuing.",
+      "contactMissingError": "Please enter either an email address or a mobile phone number.",
+      "submitAndMatch": "Create account & view matches",
+      "submitting": "Setting up your care space...",
+      "alreadyHaveAccount": "Already have an account? Sign in"
     }
   }
 }

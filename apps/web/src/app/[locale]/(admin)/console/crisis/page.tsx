@@ -1,11 +1,15 @@
 'use client';
 
 import { useState } from 'react';
+import { ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Input } from '@/components/ui/input';
 
 type RiskFlag = components['schemas']['RiskFlag'];
 
@@ -37,28 +41,36 @@ export default function CrisisConsolePage() {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-10">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-[#1c2526]">{t('consoleTitle')}</h1>
-          <p className="text-sm text-[#4a5759]">{t('consoleSubtitle')}</p>
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#1C2526]">
+            {t('consoleTitle')}
+          </h1>
+          <p className="text-sm text-[#4A5759]">{t('consoleSubtitle')}</p>
         </div>
-        <Button type="button" onClick={loadFlags}>
+        <Button type="button" onClick={loadFlags} className="rounded-full">
           {t('refreshQueue')}
         </Button>
       </header>
 
       {flags.length === 0 ? (
-        <Card className="border-[#e2ddd4] bg-white p-6 text-sm text-[#4a5759]">{t('emptyQueue')}</Card>
+        <EmptyState
+          icon={<ShieldAlert className="h-6 w-6 text-[#9E2A2B]" strokeWidth={1.5} aria-hidden="true" />}
+          title={t('emptyQueue')}
+        />
       ) : (
         <div className="space-y-3">
           {flags.map((f) => (
-            <Card key={f.id} className="border-[#e2ddd4] bg-white p-5 space-y-3">
+            <Card key={f.id} variant="elevated" className="space-y-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[#1c2526]">
-                  L{f.level} · {f.source} · {f.status}
-                </span>
-                <span className="text-xs text-[#4a5759]">{f.created_at}</span>
+                <div className="flex items-center gap-2">
+                  <Badge variant={f.level >= 3 ? 'crisis' : 'accent'}>L{f.level}</Badge>
+                  <span className="font-mono text-xs text-[#1C2526]">
+                    {f.source} · {f.status}
+                  </span>
+                </div>
+                <span className="text-xs text-[#4A5759] tabular-nums">{f.created_at}</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {f.status === 'open' && (
@@ -68,13 +80,13 @@ export default function CrisisConsolePage() {
                 )}
                 {f.status !== 'closed' && (
                   <>
-                    <input
+                    <Input
                       type="text"
                       aria-label={t('outcomePlaceholder')}
                       placeholder={t('outcomePlaceholder')}
                       value={outcomeByFlag[f.id] ?? ''}
                       onChange={(e) => setOutcomeByFlag({ ...outcomeByFlag, [f.id]: e.target.value })}
-                      className="rounded border border-[#d6cfc2] bg-[#faf8f5] px-2.5 py-1.5 text-xs text-[#1c2526]"
+                      className="min-h-[36px] max-w-xs py-1.5 text-xs"
                     />
                     <Button size="sm" variant="outline" onClick={() => handleClose(f.id)}>
                       {t('closeAction')}
@@ -86,6 +98,6 @@ export default function CrisisConsolePage() {
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }

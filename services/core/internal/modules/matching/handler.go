@@ -1,6 +1,7 @@
 package matching
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -8,25 +9,43 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/mindwell-lk/mindwell/services/core/internal/platform/authz"
 	"github.com/mindwell-lk/mindwell/services/core/internal/platform/httpx"
 )
 
+// IntakeReader reads the client's latest intake preferences and risk level for matching.
+type IntakeReader interface {
+	LatestPreferences(ctx context.Context, actor authz.Actor, ipHash string) (ClientPreferences, error)
+}
+
 // Handler exposes matching and assignment HTTP endpoints.
 type Handler struct {
-	svc *Service
+	svc    *Service
+	intake IntakeReader
 }
 
 // NewHandler creates a matching Handler.
-func NewHandler(svc *Service) *Handler {
-	return &Handler{svc: svc}
+func NewHandler(svc *Service, intake ...IntakeReader) *Handler {
+	var reader IntakeReader
+	if len(intake) > 0 {
+		reader = intake[0]
+	}
+	return &Handler{svc: svc, intake: reader}
 }
 
 func (h *Handler) GetMatchingSuggestions(c *gin.Context) {
-	if _, ok := httpx.ActorFromContext(c); !ok {
+	actor, ok := httpx.ActorFromContext(c)
+	if !ok {
 		httpx.WriteError(c, http.StatusUnauthorized, "unauthorized", "Authentication required", nil)
 		return
 	}
-	suggestions, err := h.svc.Suggest(c.Request.Context(), ClientPreferences{})
+	var prefs ClientPreferences
+	if h.intake != nil {
+		if p, err := h.intake.LatestPreferences(c.Request.Context(), actor, hashIP(c.ClientIP())); err == nil {
+			prefs = p
+		}
+	}
+	suggestions, err := h.svc.Suggest(c.Request.Context(), prefs)
 	if err != nil {
 		httpx.WriteError(c, http.StatusInternalServerError, "internal_error", "Failed to compute matches", nil)
 		return
@@ -82,7 +101,14 @@ func (h *Handler) PostMatchingChoose(c *gin.Context) {
 		httpx.WriteError(c, http.StatusBadRequest, "invalid_request", "Invalid request body", nil)
 		return
 	}
-	assign, err := h.svc.Choose(c.Request.Context(), actor, req.PractitionerId, 0, hashIP(c.ClientIP()))
+	ipHash := hashIP(c.ClientIP())
+	riskLevel := 0
+	if h.intake != nil {
+		if p, err := h.intake.LatestPreferences(c.Request.Context(), actor, ipHash); err == nil {
+			riskLevel = p.RiskLevel
+		}
+	}
+	assign, err := h.svc.Choose(c.Request.Context(), actor, req.PractitionerId, riskLevel, ipHash)
 	if err != nil {
 		h.writeError(c, err)
 		return
@@ -101,7 +127,14 @@ func (h *Handler) PostMatchingSwitch(c *gin.Context) {
 		httpx.WriteError(c, http.StatusBadRequest, "invalid_request", "Invalid request body", nil)
 		return
 	}
-	assign, err := h.svc.Switch(c.Request.Context(), actor, req.NewPractitionerId, req.Reason, 0, hashIP(c.ClientIP()))
+	ipHash := hashIP(c.ClientIP())
+	riskLevel := 0
+	if h.intake != nil {
+		if p, err := h.intake.LatestPreferences(c.Request.Context(), actor, ipHash); err == nil {
+			riskLevel = p.RiskLevel
+		}
+	}
+	assign, err := h.svc.Switch(c.Request.Context(), actor, req.NewPractitionerId, req.Reason, riskLevel, ipHash)
 	if err != nil {
 		h.writeError(c, err)
 		return

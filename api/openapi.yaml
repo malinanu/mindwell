@@ -1537,6 +1537,103 @@ paths:
               schema:
                 $ref: '#/components/schemas/Article'
 
+  /admin/articles:
+    get:
+      operationId: getAdminArticles
+      summary: List all articles including drafts for admin CMS
+      tags: [content]
+      parameters:
+        - name: locale
+          in: query
+          schema:
+            type: string
+            enum: [en, si, ta]
+        - name: tag
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, published, draft]
+      responses:
+        '200':
+          description: Articles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleListResponse'
+    post:
+      operationId: postAdminArticle
+      summary: Create a new localized article (draft or published)
+      tags: [content]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateArticleRequest'
+      responses:
+        '201':
+          description: Created article
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+
+  /admin/articles/{id}:
+    put:
+      operationId: putAdminArticle
+      summary: Update an article by ID
+      tags: [content]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateArticleRequest'
+      responses:
+        '200':
+          description: Updated article
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+
+  /admin/articles/{id}/publish:
+    post:
+      operationId: postAdminArticlePublish
+      summary: Publish or unpublish an article by ID
+      tags: [content]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishArticleRequest'
+      responses:
+        '200':
+          description: Updated article publication state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+
   /privacy/requests:
     get:
       operationId: getPrivacyRequests
@@ -3037,6 +3134,51 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Article'
+
+    CreateArticleRequest:
+      type: object
+      required: [slug, locale, title, body_md]
+      properties:
+        slug:
+          type: string
+        locale:
+          type: string
+          enum: [en, si, ta]
+        title:
+          type: string
+        body_md:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        publish:
+          type: boolean
+
+    UpdateArticleRequest:
+      type: object
+      required: [slug, locale, title, body_md]
+      properties:
+        slug:
+          type: string
+        locale:
+          type: string
+          enum: [en, si, ta]
+        title:
+          type: string
+        body_md:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    PublishArticleRequest:
+      type: object
+      required: [published]
+      properties:
+        published:
+          type: boolean
 
     CreateDataRequest:
       type: object

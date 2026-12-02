@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F9F8F6"/>
+      <stop offset="100%" stop-color="#ECE7DD"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(560 150) rotate(130) scale(340)">
+      <stop offset="0%" stop-color="#FFFDF9" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#F1EFEA" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#F1EFEA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arch" x1="400" y1="70" x2="400" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#164E47" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#164E47" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" rx="28" fill="url(#bg)"/>
+  <circle cx="560" cy="150" r="320" fill="url(#sun)"/>
+  <!-- Architectural Courtyard Arches -->
+  <path d="M160 540V270C160 159.543 249.543 70 360 70H440C550.457 70 640 159.543 640 270V540" fill="url(#arch)" stroke="#D6CFC2" stroke-width="1.5"/>
+  <path d="M235 540V295C235 206.634 306.634 135 395 135H405C493.366 135 565 206.634 565 295V540" fill="#F9F8F6" stroke="#E2DDD4" stroke-width="1.5"/>
+  <!-- Soft Horizon & Teak Bench -->
+  <line x1="90" y1="470" x2="710" y2="470" stroke="#D6CFC2" stroke-width="1.5"/>
+  <rect x="260" y="446" width="280" height="14" rx="7" fill="#B85D3B" fill-opacity="0.22"/>
+  <rect x="290" y="460" width="10" height="38" rx="4" fill="#B85D3B" fill-opacity="0.28"/>
+  <rect x="500" y="460" width="10" height="38" rx="4" fill="#B85D3B" fill-opacity="0.28"/>
+  <!-- Botanical Tropical Leaves -->
+  <path d="M210 470C205 360 150 280 88 245C150 250 218 308 245 470H210Z" fill="#164E47" fill-opacity="0.88"/>
+  <path d="M235 470C248 345 305 262 372 225C322 280 282 355 265 470H235Z" fill="#164E47" fill-opacity="0.65"/>
+  <path d="M185 470C165 390 120 345 72 325C128 335 170 380 202 470H185Z" fill="#164E47" fill-opacity="0.45"/>
+  <!-- Terracotta Vessel -->
+  <path d="M478 446C478 418 494 398 516 398C538 398 554 418 554 446H478Z" fill="#B85D3B" fill-opacity="0.85"/>
+  <ellipse cx="516" cy="398" rx="18" ry="4" fill="#9E482A"/>
+  <!-- Soft Sun Disc -->
+  <circle cx="482" cy="215" r="38" fill="#B85D3B" fill-opacity="0.16"/>
+  <circle cx="482" cy="215" r="22" fill="#B85D3B" fill-opacity="0.28"/>
+</svg>

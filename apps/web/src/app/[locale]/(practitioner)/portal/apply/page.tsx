@@ -1,11 +1,16 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { CheckCircle2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { apiClient } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
 type Category = components['schemas']['PractitionerApplyRequest']['category'];
 type Tier = components['schemas']['PractitionerApplyRequest']['tier'];
@@ -50,35 +55,42 @@ export default function PractitionerApplyPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <Card className="border-[#e2ddd4] bg-white p-6">
-        <h1 className="text-2xl font-semibold text-[#1c2526]">{t('applyTitle')}</h1>
-        <p className="mt-1 text-sm text-[#4a5759]">{t('applySubtitle')}</p>
+    <div className="mx-auto max-w-2xl">
+      <Card variant="elevated" className="p-6 sm:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#1C2526]">
+              {t('applyTitle')}
+            </h1>
+            <p className="text-sm text-[#4A5759]">{t('applySubtitle')}</p>
+          </div>
+          <Badge variant={isClinical ? 'clinical' : 'nonClinical'}>
+            {isClinical ? t('clinicalBadge') : t('nonClinicalBadge')}
+          </Badge>
+        </div>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="prac-name" className="block text-sm font-medium text-[#1c2526]">
+          <div className="space-y-1.5">
+            <label htmlFor="prac-name" className="block text-sm font-medium text-[#1C2526]">
               {t('displayNameLabel')}
             </label>
-            <input
+            <Input
               id="prac-name"
               required
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
             />
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="prac-cat" className="block text-sm font-medium text-[#1c2526]">
+            <div className="space-y-1.5">
+              <label htmlFor="prac-cat" className="block text-sm font-medium text-[#1C2526]">
                 {t('categoryLabel')}
               </label>
-              <select
+              <Select
                 id="prac-cat"
                 value={category}
                 onChange={(e) => setCategory(e.target.value as Category)}
-                className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
               >
                 <option value="clinical_psychologist">clinical_psychologist</option>
                 <option value="psychiatrist">psychiatrist</option>
@@ -87,97 +99,95 @@ export default function PractitionerApplyPage() {
                 <option value="life_coach">life_coach</option>
                 <option value="mentor">mentor</option>
                 <option value="religious_counsellor">religious_counsellor</option>
-              </select>
+              </Select>
             </div>
-            <div>
-              <label htmlFor="prac-tier" className="block text-sm font-medium text-[#1c2526]">
+            <div className="space-y-1.5">
+              <label htmlFor="prac-tier" className="block text-sm font-medium text-[#1C2526]">
                 {t('tierLabel')}
               </label>
-              <select
+              <Select
                 id="prac-tier"
                 value={tier}
                 onChange={(e) => setTier(e.target.value as Tier)}
-                className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
               >
                 <option value="associate">associate</option>
                 <option value="senior">senior</option>
                 <option value="consultant">consultant</option>
-              </select>
+              </Select>
             </div>
           </div>
 
-          <div>
-            <label htmlFor="prac-years" className="block text-sm font-medium text-[#1c2526]">
+          <div className="space-y-1.5">
+            <label htmlFor="prac-years" className="block text-sm font-medium text-[#1C2526]">
               {t('yearsLabel')}
             </label>
-            <input
+            <Input
               id="prac-years"
               type="number"
               min={0}
               value={years}
               onChange={(e) => setYears(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
+              className="tabular-nums"
             />
           </div>
 
-          <div>
-            <label htmlFor="prac-langs" className="block text-sm font-medium text-[#1c2526]">
+          <div className="space-y-1.5">
+            <label htmlFor="prac-langs" className="block text-sm font-medium text-[#1C2526]">
               {t('languagesLabel')}
             </label>
-            <input
+            <Input
               id="prac-langs"
               value={languages}
               onChange={(e) => setLanguages(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
             />
           </div>
 
-          <div>
-            <label htmlFor="prac-specs" className="block text-sm font-medium text-[#1c2526]">
+          <div className="space-y-1.5">
+            <label htmlFor="prac-specs" className="block text-sm font-medium text-[#1C2526]">
               {t('specialtiesLabel')}
             </label>
-            <input
+            <Input
               id="prac-specs"
               value={specialties}
               onChange={(e) => setSpecialties(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
             />
           </div>
 
-          <div>
-            <label htmlFor="prac-mods" className="block text-sm font-medium text-[#1c2526]">
+          <div className="space-y-1.5">
+            <label htmlFor="prac-mods" className="block text-sm font-medium text-[#1C2526]">
               {t('modalitiesLabel')}
             </label>
-            <input
+            <Input
               id="prac-mods"
               value={modalities}
               onChange={(e) => setModalities(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
             />
           </div>
 
-          <div>
-            <label htmlFor="prac-bio" className="block text-sm font-medium text-[#1c2526]">
+          <div className="space-y-1.5">
+            <label htmlFor="prac-bio" className="block text-sm font-medium text-[#1C2526]">
               {t('bioEnLabel')}
             </label>
-            <textarea
+            <Textarea
               id="prac-bio"
               rows={3}
               value={bioEn}
               onChange={(e) => setBioEn(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526]"
             />
           </div>
 
           {submitted && (
-            <p role="status" className="text-sm font-medium text-[#1d5b54]">
-              {t('applicationSubmitted')}
+            <p role="status" className="flex items-center gap-2 text-sm font-medium text-[#164E47]">
+              <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+              <span>{t('applicationSubmitted')}</span>
             </p>
           )}
 
-          <Button type="submit">{t('submitApplication')}</Button>
+          <Button type="submit" className="rounded-full">
+            {t('submitApplication')}
+          </Button>
         </form>
       </Card>
-    </main>
+    </div>
   );
 }

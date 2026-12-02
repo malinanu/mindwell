@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/consent"
@@ -60,7 +61,8 @@ func (h *Handler) PostIntakeResponses(c *gin.Context) {
 		httpx.WriteError(c, http.StatusBadRequest, "invalid_request", "Invalid request body", nil)
 		return
 	}
-	res, err := h.svc.SaveOrSubmit(c.Request.Context(), actor, req.Version, req.Submit, req.Answers, "en", hashIP(c.ClientIP()))
+	locale := resolveRequestLocale(c)
+	res, err := h.svc.SaveOrSubmit(c.Request.Context(), actor, req.Version, req.Submit, req.Answers, locale, hashIP(c.ClientIP()))
 	if err != nil {
 		if errors.Is(err, consent.ErrConsentRequired) {
 			httpx.WriteError(c, http.StatusPreconditionRequired, "consent_required", err.Error(), nil)
@@ -106,6 +108,20 @@ func mapResult(r DecryptedResult) httpx.IntakeResultResponse {
 		Answers:   r.Answers,
 		UpdatedAt: r.UpdatedAt,
 	}
+}
+
+func resolveRequestLocale(c *gin.Context) string {
+	for _, candidate := range []string{c.Query("locale"), c.GetHeader("Accept-Language")} {
+		for _, part := range strings.Split(candidate, ",") {
+			tag := strings.ToLower(strings.TrimSpace(strings.SplitN(part, ";", 2)[0]))
+			base := strings.SplitN(tag, "-", 2)[0]
+			switch base {
+			case "en", "si", "ta":
+				return base
+			}
+		}
+	}
+	return "en"
 }
 
 func hashIP(ip string) string {

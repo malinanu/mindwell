@@ -216,6 +216,20 @@ func (s *Service) recordAudit(ctx context.Context, actor authz.Actor, action, en
 	})
 }
 
+// GetConfigValue returns a stored platform config value by key for internal module reads.
+func (s *Service) GetConfigValue(ctx context.Context, key string) (map[string]any, bool) {
+	cfgs, err := s.store.ListConfigs(ctx)
+	if err != nil {
+		return nil, false
+	}
+	for _, c := range cfgs {
+		if c.Key == key {
+			return c.Value, true
+		}
+	}
+	return nil, false
+}
+
 func canManageUsers(actor authz.Actor) bool {
 	if !actor.HasStaffMFA() {
 		return false

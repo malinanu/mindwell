@@ -33,6 +33,7 @@ import (
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/video"
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/wellness"
 	"github.com/mindwell-lk/mindwell/services/core/internal/platform/audit"
+	"github.com/mindwell-lk/mindwell/services/core/internal/platform/authz"
 	"github.com/mindwell-lk/mindwell/services/core/internal/platform/clamav"
 	"github.com/mindwell-lk/mindwell/services/core/internal/platform/config"
 	"github.com/mindwell-lk/mindwell/services/core/internal/platform/crypto"
@@ -260,6 +261,7 @@ func main() {
 	notifSvc := notifications.NewService(notifications.NewPGStore(queries), smsSender, mailSender, pushSender, asynqClient)
 	adminSvc := admin.NewService(admin.NewPGStore(queries), idStore, idCache, consentSvc, bidxKey, auditWriter)
 	safetySvc := safety.NewService(safety.NewPGStore(queries), auditWriter, notifSvc, asynqClient, nil, nil)
+	safetySvc.SetConfigReader(adminSvc)
 	var scanner clamav.Scanner = &clamav.FakeScanner{RejectEICAR: true}
 	if cfg.ClamAVAddr != "" {
 		scanner = clamav.NewClamdScanner(cfg.ClamAVAddr)
@@ -274,17 +276,18 @@ func main() {
 	videoSvc := video.NewService(schedSvc, cfg.LiveKitURL, cfg.LiveKitAPIKey, cfg.LiveKitAPISecret)
 	notesSvc := notes.NewService(cipher, schedSvc, auditWriter, supSvc.IsSupervisor)
 	billingSvc := billing.NewService(creditsSvc, auditWriter, os.Getenv("PAYHERE_MERCHANT_ID"), os.Getenv("PAYHERE_MERCHANT_SECRET"), os.Getenv("PAYHERE_URL"))
-	contentSvc := content.NewService()
+	contentSvc := content.NewService(content.NewPGStore(queries), auditWriter)
 	privacySvc := privacy.NewService(auditWriter)
 	wellnessSvc := wellness.NewService(cipher, safetySvc)
-	orgsSvc := orgs.NewService(creditsSvc, bidxKey)
+	orgsSvc := orgs.NewService(creditsSvc, bidxKey, orgs.NewPGStore(queries, pool))
 
 	r := httpx.NewRouter(httpx.RouterOptions{
-		Logger:         logger,
-		RateLimitStore: httpx.NewRedisRateLimitStore(rdb),
-		RateLimitMax:   120,
-		RateLimitWin:   time.Minute,
-		ReleaseMode:    cfg.AppEnv == "production",
+		Logger:             logger,
+		RateLimitStore:     httpx.NewRedisRateLimitStore(rdb),
+		RateLimitMax:       120,
+		RateLimitWin:       time.Minute,
+		ReleaseMode:        cfg.AppEnv == "production",
+		CORSAllowedOrigins: cfg.CORSAllowedOrigins,
 	})
 
 	srv := NewServer(
@@ -302,7 +305,7 @@ func main() {
 		scheduling.NewHandler(schedSvc),
 		intake.NewHandler(intakeSvc),
 		messaging.NewHandler(msgSvc),
-		matching.NewHandler(matchSvc),
+		matching.NewHandler(matchSvc, intakeMatchingAdapter{svc: intakeSvc}),
 		video.NewHandler(videoSvc),
 		notes.NewHandler(notesSvc),
 		billing.NewHandler(billingSvc),
@@ -337,6 +340,22 @@ func main() {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_ = httpSrv.Shutdown(shutdownCtx)
+}
+
+type intakeMatchingAdapter struct {
+	svc *intake.Service
+}
+
+func (a intakeMatchingAdapter) LatestPreferences(ctx context.Context, actor authz.Actor, ipHash string) (matching.ClientPreferences, error) {
+	res, err := a.svc.GetLatest(ctx, actor, actor.UserID, ipHash)
+	if err != nil {
+		return matching.ClientPreferences{}, err
+	}
+	riskLevel := res.RiskLevel
+	if scored := intake.ScoreRisk(res.Answers); scored > riskLevel {
+		riskLevel = scored
+	}
+	return matching.PreferencesFromAnswers(res.Answers, riskLevel), nil
 }
 
 func buildKEKProvider(cfg config.Config) (kms.KEKProvider, error) {

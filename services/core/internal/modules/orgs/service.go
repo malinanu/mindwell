@@ -7,7 +7,6 @@ import (
 	"errors"
 	"net/http"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -21,10 +20,10 @@ import (
 const minCohortForReporting = 10
 
 var (
-	ErrForbidden     = errors.New("forbidden")
-	ErrNotFound      = errors.New("organisation or programme not found")
+	ErrForbidden      = errors.New("forbidden")
+	ErrNotFound       = errors.New("organisation or programme not found")
 	ErrBudgetExceeded = errors.New("programme budget cap exceeded")
-	ErrInvalidCode   = errors.New("invalid or exhausted access code")
+	ErrInvalidCode    = errors.New("invalid or exhausted access code")
 )
 
 // Organization represents a corporate, NGO, or insurer partner.
@@ -71,123 +70,82 @@ type InsuranceClaimRow struct {
 
 // Service manages B2B corporate, NGO, and insurance programmes.
 type Service struct {
-	mu          sync.Mutex
-	orgs        map[uuid.UUID]Organization
-	programs    map[uuid.UUID]Program
-	codes       map[string]AccessCode
-	eligHashes  map[uuid.UUID]map[string]bool
-	enrollments map[uuid.UUID]map[uuid.UUID]bool // programID -> userID -> active
-	sessionsByOrg map[uuid.UUID]int
-	credits     *entitlements.Service
-	bidxKey     []byte
+	store   Store
+	credits *entitlements.Service
+	bidxKey []byte
 }
 
-// NewService constructs an orgs Service.
-func NewService(credits *entitlements.Service, blindIndexKey []byte) *Service {
+// NewService constructs an orgs Service. Optional store defaults to NewMemoryStore().
+func NewService(credits *entitlements.Service, blindIndexKey []byte, stores ...Store) *Service {
+	var st Store
+	if len(stores) > 0 && stores[0] != nil {
+		st = stores[0]
+	} else {
+		st = NewMemoryStore()
+	}
 	return &Service{
-		orgs:          make(map[uuid.UUID]Organization),
-		programs:      make(map[uuid.UUID]Program),
-		codes:         make(map[string]AccessCode),
-		eligHashes:    make(map[uuid.UUID]map[string]bool),
-		enrollments:   make(map[uuid.UUID]map[uuid.UUID]bool),
-		sessionsByOrg: make(map[uuid.UUID]int),
-		credits:       credits,
-		bidxKey:       blindIndexKey,
+		store:   st,
+		credits: credits,
+		bidxKey: blindIndexKey,
 	}
 }
 
 // CreateOrganization registers an organization.
 func (s *Service) CreateOrganization(kind, name string) Organization {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	o := Organization{ID: uuid.New(), Kind: kind, Name: name}
-	s.orgs[o.ID] = o
+	o, _ := s.store.CreateOrganization(context.Background(), kind, name, "")
 	return o
 }
 
 // CreateProgram creates a programme under orgID.
-func (s *Service) CreateProgram(_ context.Context, actor authz.Actor, orgID uuid.UUID, creditsPerMember int, tierCap, eligMode string, budgetCapCents int64) (Program, error) {
+func (s *Service) CreateProgram(ctx context.Context, actor authz.Actor, orgID uuid.UUID, creditsPerMember int, tierCap, eligMode string, budgetCapCents int64) (Program, error) {
 	if !actor.HasStaffMFA() || (actor.ActiveRole != authz.RoleOpsAdmin && actor.ActiveRole != authz.RoleFinanceAdmin && actor.ActiveRole != authz.RoleSuperAdmin) {
 		return Program{}, ErrForbidden
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if _, ok := s.orgs[orgID]; !ok {
-		return Program{}, ErrNotFound
-	}
-	p := Program{
-		ID: uuid.New(), OrgID: orgID, CreditsPerMember: creditsPerMember,
-		TierCap: tierCap, EligibilityMode: eligMode, BudgetCapCents: budgetCapCents,
-	}
-	s.programs[p.ID] = p
-	return p, nil
+	return s.store.CreateProgram(ctx, orgID, creditsPerMember, tierCap, eligMode, budgetCapCents)
 }
 
 // GenerateCodes creates count access codes for a programme.
-func (s *Service) GenerateCodes(_ context.Context, actor authz.Actor, programID uuid.UUID, count, maxUses int) ([]string, error) {
+func (s *Service) GenerateCodes(ctx context.Context, actor authz.Actor, programID uuid.UUID, count, maxUses int) ([]string, error) {
 	if !actor.HasStaffMFA() || (actor.ActiveRole != authz.RoleOrgAdmin && actor.ActiveRole != authz.RoleOpsAdmin && actor.ActiveRole != authz.RoleSuperAdmin) {
 		return nil, ErrForbidden
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if _, ok := s.programs[programID]; !ok {
-		return nil, ErrNotFound
+	if _, err := s.store.GetProgram(ctx, programID); err != nil {
+		return nil, err
 	}
 	out := make([]string, 0, count)
 	for i := 0; i < count; i++ {
 		b := make([]byte, 4)
 		_, _ = rand.Read(b)
 		code := "MW-" + strings.ToUpper(hex.EncodeToString(b))
-		s.codes[code] = AccessCode{Code: code, ProgramID: programID, MaxUses: maxUses}
+		if err := s.store.CreateAccessCode(ctx, code, programID, maxUses); err != nil {
+			return nil, err
+		}
 		out = append(out, code)
 	}
 	return out, nil
 }
 
 // UploadEligibilityList stores blind-indexed hashes without storing plaintext emails/IDs (MW-ORG-02).
-func (s *Service) UploadEligibilityList(_ context.Context, programID uuid.UUID, identifiers []string) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.eligHashes[programID] == nil {
-		s.eligHashes[programID] = make(map[string]bool)
-	}
+func (s *Service) UploadEligibilityList(ctx context.Context, programID uuid.UUID, identifiers []string) error {
+	hashes := make([]string, 0, len(identifiers))
 	for _, raw := range identifiers {
 		h, err := crypto.BlindIndex(s.bidxKey, strings.ToLower(strings.TrimSpace(raw)))
 		if err != nil {
 			return err
 		}
-		s.eligHashes[programID][h] = true
+		hashes = append(hashes, h)
 	}
-	return nil
+	return s.store.AddEligibilityHashes(ctx, programID, hashes)
 }
 
 // Enroll redeems an access code, checks budget cap, enrolls user, and grants employer/sponsored credits (MW-ORG-03).
 func (s *Service) Enroll(ctx context.Context, userID uuid.UUID, code string) error {
-	s.mu.Lock()
-	c, ok := s.codes[strings.ToUpper(strings.TrimSpace(code))]
-	if !ok || c.UsedCount >= c.MaxUses {
-		s.mu.Unlock()
-		return ErrInvalidCode
+	orgKind, prog, err := s.store.RedeemAccessCode(ctx, userID, code)
+	if err != nil {
+		return err
 	}
-	prog := s.programs[c.ProgramID]
-	org := s.orgs[prog.OrgID]
-	estimatedCost := int64(prog.CreditsPerMember) * 300000
-	if prog.BudgetCapCents > 0 && prog.SpentCents+estimatedCost > prog.BudgetCapCents {
-		s.mu.Unlock()
-		return ErrBudgetExceeded
-	}
-	c.UsedCount++
-	s.codes[c.Code] = c
-	prog.SpentCents += estimatedCost
-	s.programs[prog.ID] = prog
-	if s.enrollments[prog.ID] == nil {
-		s.enrollments[prog.ID] = make(map[uuid.UUID]bool)
-	}
-	s.enrollments[prog.ID][userID] = true
-	s.mu.Unlock()
-
 	source := "employer"
-	if org.Kind == "ngo" {
+	if orgKind == "ngo" {
 		source = "sponsored"
 	}
 	if s.credits != nil {
@@ -199,25 +157,20 @@ func (s *Service) Enroll(ctx context.Context, userID uuid.UUID, code string) err
 }
 
 // GetUtilisation returns aggregate-only stats, suppressing counts when cohort < 10 (MW-ORG-04).
-func (s *Service) GetUtilisation(_ context.Context, actor authz.Actor, orgID uuid.UUID) (UtilisationReport, error) {
+func (s *Service) GetUtilisation(ctx context.Context, actor authz.Actor, orgID uuid.UUID) (UtilisationReport, error) {
 	if !actor.HasStaffMFA() || (actor.ActiveRole != authz.RoleOrgAdmin && actor.ActiveRole != authz.RoleOpsAdmin && actor.ActiveRole != authz.RoleSuperAdmin) {
 		return UtilisationReport{}, ErrForbidden
 	}
 	if actor.ActiveRole == authz.RoleOrgAdmin && actor.ScopeOrgID != orgID {
 		return UtilisationReport{}, ErrForbidden
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	enrolled := 0
-	for pid, prog := range s.programs {
-		if prog.OrgID == orgID {
-			enrolled += len(s.enrollments[pid])
-		}
+	enrolled, sessions, err := s.store.GetUtilisationCounts(ctx, orgID)
+	if err != nil {
+		return UtilisationReport{}, err
 	}
 	if enrolled < minCohortForReporting {
 		return UtilisationReport{OrgID: orgID, CohortSuppressed: true}, nil
 	}
-	sessions := s.sessionsByOrg[orgID]
 	return UtilisationReport{
 		OrgID:            orgID,
 		CohortSuppressed: false,

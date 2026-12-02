@@ -1,28 +1,88 @@
 @import "tailwindcss";
 
+@theme {
+  --color-canvas: #f9f8f6;
+  --color-surface: #f1efea;
+  --color-elevated: #ffffff;
+  --color-brand: #164e47;
+  --color-brand-hover: #103d37;
+  --color-accent: #b85d3b;
+  --color-crisis: #9e2a2b;
+  --color-crisis-hover: #7d2021;
+  --color-ink: #1c2526;
+  --color-muted: #4a5759;
+  --color-border: #e2ddd4;
+  --color-input-border: #d6cfc2;
+}
+
 :root {
-  --bg-canvas: #faf8f5;
-  --bg-surface: #f2efe9;
+  --bg-canvas: #f9f8f6;
+  --bg-surface: #f1efea;
   --bg-elevated: #ffffff;
   --ink-primary: #1c2526;
   --ink-secondary: #4a5759;
-  --brand-primary: #1d5b54;
-  --brand-primary-hover: #164741;
+  --brand-primary: #164e47;
+  --brand-primary-hover: #103d37;
   --brand-accent: #b85d3b;
   --crisis-bg: #9e2a2b;
   --border-subtle: #e2ddd4;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-noto-sans), var(--font-noto-sinhala), var(--font-noto-tamil), sans-serif;
+  font-family:
+    var(--font-jakarta),
+    var(--font-noto-sans),
+    var(--font-noto-sinhala),
+    var(--font-noto-tamil),
+    sans-serif;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle fixed micro-grain overlay to break digital flatness without affecting scroll perf */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Generous line-height for Sinhala & Tamil vowel signs/diacritics */
 html[lang="si"] body,
 html[lang="ta"] body {
   line-height: 1.8;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

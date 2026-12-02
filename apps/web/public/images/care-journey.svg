@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <rect width="800" height="600" rx="28" fill="#F1EFEA"/>
+  <!-- Warm Stone Table Surface -->
+  <rect x="64" y="64" width="672" height="472" rx="20" fill="#F9F8F6" stroke="#E2DDD4" stroke-width="1.5"/>
+  <!-- Diagonal Morning Shadow -->
+  <path d="M64 180L460 64H736V360L320 536H64V180Z" fill="#164E47" fill-opacity="0.035"/>
+  <!-- Linen Journal -->
+  <rect x="170" y="160" width="270" height="320" rx="14" fill="#ECE7DD" stroke="#D6CFC2" stroke-width="1.5"/>
+  <rect x="188" y="160" width="18" height="320" fill="#164E47" fill-opacity="0.14"/>
+  <rect x="242" y="216" width="150" height="10" rx="5" fill="#164E47" fill-opacity="0.22"/>
+  <rect x="242" y="244" width="120" height="8" rx="4" fill="#4A5759" fill-opacity="0.18"/>
+  <rect x="242" y="266" width="136" height="8" rx="4" fill="#4A5759" fill-opacity="0.14"/>
+  <!-- Ceramic Teacup & Saucer -->
+  <circle cx="545" cy="340" r="88" fill="#F1EFEA" stroke="#D6CFC2" stroke-width="1.5"/>
+  <circle cx="545" cy="340" r="56" fill="#FFFFFF" stroke="#E2DDD4" stroke-width="1.5"/>
+  <circle cx="545" cy="340" r="42" fill="#164E47" fill-opacity="0.82"/>
+  <path d="M598 330C618 330 626 340 626 340C626 340 618 350 598 350" stroke="#D6CFC2" stroke-width="6" stroke-linecap="round"/>
+  <!-- Terracotta Bookmark Ribbon -->
+  <path d="M355 480V518L370 506L385 518V480H355Z" fill="#B85D3B"/>
+  <!-- Botanical Sprig -->
+  <path d="M510 190C538 160 582 152 622 162C595 194 552 204 510 190Z" fill="#164E47" fill-opacity="0.7"/>
+  <path d="M490 220C508 188 538 175 568 180C550 208 520 222 490 220Z" fill="#164E47" fill-opacity="0.45"/>
+</svg>

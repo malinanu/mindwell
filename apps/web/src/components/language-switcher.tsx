@@ -20,7 +20,11 @@ export function LanguageSwitcher() {
   };
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-lg border border-[#e2ddd4] bg-[#f2efe9] p-1" role="group" aria-label={t('languageLabel')}>
+    <div
+      className="inline-flex items-center gap-0.5 rounded-full border border-[#E2DDD4] bg-[#F1EFEA] p-1"
+      role="group"
+      aria-label={t('languageLabel')}
+    >
       {(['en', 'si', 'ta'] as const).map((code) => {
         const active = locale === code;
         return (
@@ -29,10 +33,10 @@ export function LanguageSwitcher() {
             type="button"
             onClick={() => onChange(code)}
             aria-pressed={active}
-            className={`min-h-[36px] rounded-md px-2.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`min-h-[34px] whitespace-nowrap rounded-full px-2 text-[11px] font-medium transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E47] 2xl:px-2.5 2xl:text-xs ${
               active
-                ? 'bg-white text-[#1c2526] shadow-xs'
-                : 'text-[#4a5759] hover:text-[#1c2526]'
+                ? 'bg-white text-[#1C2526] shadow-[0_1px_4px_rgba(22,78,71,0.12)]'
+                : 'text-[#4A5759] hover:text-[#1C2526]'
             }`}
           >
             {localeLabels[code]}

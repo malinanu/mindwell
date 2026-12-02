@@ -64,6 +64,11 @@ type KeywordProvider interface {
 	Keywords(ctx context.Context, locale string) []string
 }
 
+// ConfigReader supplies dynamic platform configuration values (e.g. help_numbers).
+type ConfigReader interface {
+	GetConfigValue(ctx context.Context, key string) (map[string]any, bool)
+}
+
 // StaticKeywords is a default KeywordProvider.
 type StaticKeywords struct {
 	ByLocale map[string][]string
@@ -78,12 +83,18 @@ func (k StaticKeywords) Keywords(_ context.Context, locale string) []string {
 
 // Service implements crisis flagging, paging, 15-min escalation, and keyword scanning.
 type Service struct {
-	store    Store
-	audit    *audit.Writer
-	notif    *notifications.Service
-	enq      notifications.TaskEnqueuer
-	roster   RosterProvider
-	keywords KeywordProvider
+	store        Store
+	audit        *audit.Writer
+	notif        *notifications.Service
+	enq          notifications.TaskEnqueuer
+	roster       RosterProvider
+	keywords     KeywordProvider
+	configReader ConfigReader
+}
+
+// SetConfigReader attaches an optional ConfigReader for dynamic help_numbers lookup.
+func (s *Service) SetConfigReader(r ConfigReader) {
+	s.configReader = r
 }
 
 // NewService constructs a safety Service.
@@ -113,6 +124,57 @@ func NewService(
 
 // GetHelpResources returns localised Sri Lanka crisis helplines (MW-SAFE-02).
 func (s *Service) GetHelpResources(locale string) HelpResources {
+	return s.GetHelpResourcesWithContext(context.Background(), locale)
+}
+
+// GetHelpResourcesWithContext reads help_numbers from platform_configs when configured,
+// falling back to verified Sri Lanka defaults if unset or invalid.
+func (s *Service) GetHelpResourcesWithContext(ctx context.Context, locale string) HelpResources {
+	res := defaultHelpResources(locale)
+	if s.configReader == nil {
+		return res
+	}
+	raw, ok := s.configReader.GetConfigValue(ctx, "help_numbers")
+	if !ok || raw == nil {
+		return res
+	}
+	// Support either per-locale object (raw["en"|"si"|"ta"]) or flat {not_emergency_notice, lines}.
+	section := raw
+	if locVal, hasLoc := raw[res.Locale].(map[string]any); hasLoc {
+		section = locVal
+	}
+	if notice, ok := section["not_emergency_notice"].(string); ok && strings.TrimSpace(notice) != "" {
+		res.NotEmergencyNotice = strings.TrimSpace(notice)
+	}
+	if rawLines, ok := section["lines"].([]any); ok {
+		parsed := make([]HelpLine, 0, len(rawLines))
+		for _, item := range rawLines {
+			m, ok := item.(map[string]any)
+			if !ok {
+				continue
+			}
+			num, _ := m["number"].(string)
+			lbl, _ := m["label"].(string)
+			desc, _ := m["description"].(string)
+			num = strings.TrimSpace(num)
+			lbl = strings.TrimSpace(lbl)
+			if num == "" || lbl == "" {
+				continue
+			}
+			parsed = append(parsed, HelpLine{
+				Number:      num,
+				Label:       lbl,
+				Description: strings.TrimSpace(desc),
+			})
+		}
+		if len(parsed) > 0 {
+			res.Lines = parsed
+		}
+	}
+	return res
+}
+
+func defaultHelpResources(locale string) HelpResources {
 	switch strings.ToLower(strings.TrimSpace(locale)) {
 	case "si":
 		return HelpResources{

@@ -26,7 +26,7 @@ func (h *Handler) GetHelpResources(c *gin.Context, params httpx.GetHelpResources
 	if params.Locale != nil {
 		locale = string(*params.Locale)
 	}
-	res := h.svc.GetHelpResources(locale)
+	res := h.svc.GetHelpResourcesWithContext(c.Request.Context(), locale)
 	lines := make([]httpx.HelpLine, 0, len(res.Lines))
 	for _, l := range res.Lines {
 		lines = append(lines, httpx.HelpLine{

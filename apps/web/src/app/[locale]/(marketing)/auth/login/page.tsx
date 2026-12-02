@@ -1,11 +1,13 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/routing';
 import { apiClient } from '@/lib/api/client';
+import { AuthSplitShell } from '@/components/auth-split-shell';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 
 export default function LoginPage() {
   const t = useTranslations('Auth');
@@ -13,6 +15,7 @@ export default function LoginPage() {
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -40,72 +43,83 @@ export default function LoginPage() {
         router.push('/console');
       }
     } catch {
-      setError(t('errorGeneric'));
+      setError(t('errorServiceUnavailable'));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
-      <Card className="border-[#e2ddd4] bg-white p-6">
-        <h1 className="text-2xl font-semibold text-[#1c2526]">{t('loginTitle')}</h1>
-        <p className="mt-1 text-sm text-[#4a5759]">{t('loginSubtitle')}</p>
+    <AuthSplitShell>
+      <h1 className="text-2xl font-semibold tracking-tight text-[#1C2526]">{t('loginTitle')}</h1>
+      <p className="mt-1.5 text-sm text-[#4A5759]">{t('loginSubtitle')}</p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label htmlFor="login-identifier" className="block text-sm font-medium text-[#1c2526]">
-              {t('identifierLabel')}
-            </label>
-            <input
-              id="login-identifier"
-              type="text"
-              required
-              autoComplete="username"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526] focus:border-[#1d5b54] focus:outline-none focus:ring-2 focus:ring-[#1d5b54]/30"
-            />
-          </div>
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <div className="space-y-1.5">
+          <label htmlFor="login-identifier" className="block text-sm font-medium text-[#1C2526]">
+            {t('identifierLabel')}
+          </label>
+          <Input
+            id="login-identifier"
+            type="text"
+            required
+            autoComplete="username"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+          />
+        </div>
 
-          <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-[#1c2526]">
-              {t('passwordLabel')}
-            </label>
-            <input
+        <div className="space-y-1.5">
+          <label htmlFor="login-password" className="block text-sm font-medium text-[#1C2526]">
+            {t('passwordLabel')}
+          </label>
+          <div className="relative">
+            <Input
               id="login-password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               required
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#d6cfc2] bg-[#faf8f5] px-3 py-2 text-sm text-[#1c2526] focus:border-[#1d5b54] focus:outline-none focus:ring-2 focus:ring-[#1d5b54]/30"
+              className="pr-11"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((p) => !p)}
+              aria-label={showPassword ? t('hidePassword') : t('showPassword')}
+              className="absolute right-1.5 top-1/2 inline-flex min-h-[36px] min-w-[36px] -translate-y-1/2 items-center justify-center rounded-lg text-[#4A5759] hover:bg-[#F1EFEA] hover:text-[#1C2526] cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              )}
+            </button>
           </div>
-
-          {error && (
-            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-              {error}
-            </p>
-          )}
-
-          <Button type="submit" disabled={submitting} className="w-full">
-            {t('submitLogin')}
-          </Button>
-        </form>
-
-        <div className="mt-6 flex flex-col gap-2 text-sm">
-          <Link href="/auth/otp" className="text-[#1d5b54] hover:underline">
-            {t('linkToOtp')}
-          </Link>
-          <Link href="/auth/reset" className="text-[#1d5b54] hover:underline">
-            {t('linkToReset')}
-          </Link>
-          <Link href="/auth/signup" className="text-[#1d5b54] hover:underline">
-            {t('linkToSignup')}
-          </Link>
         </div>
-      </Card>
-    </main>
+
+        {error && (
+          <p role="alert" className="rounded-xl border border-[#9E2A2B]/25 bg-[#9E2A2B]/8 px-3.5 py-2.5 text-sm text-[#9E2A2B]">
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" disabled={submitting} className="w-full rounded-full">
+          {t('submitLogin')}
+        </Button>
+      </form>
+
+      <div className="mt-6 flex flex-col gap-2.5 border-t border-[#E2DDD4] pt-5 text-sm">
+        <Link href="/auth/otp" className="font-medium text-[#164E47] hover:underline">
+          {t('linkToOtp')}
+        </Link>
+        <Link href="/auth/reset" className="text-[#4A5759] hover:text-[#164E47] hover:underline">
+          {t('linkToReset')}
+        </Link>
+        <Link href="/auth/signup" className="font-medium text-[#164E47] hover:underline">
+          {t('linkToSignup')}
+        </Link>
+      </div>
+    </AuthSplitShell>
   );
 }

@@ -104,3 +104,53 @@ func TestHelpResourcesAndCrisisEscalation(t *testing.T) {
 	}
 	_, _ = json.Marshal(ev)
 }
+
+type fakeConfigReader struct {
+	vals map[string]map[string]any
+}
+
+func (f fakeConfigReader) GetConfigValue(_ context.Context, key string) (map[string]any, bool) {
+	v, ok := f.vals[key]
+	return v, ok
+}
+
+func TestHelpResourcesFromConfig(t *testing.T) {
+	ctx := context.Background()
+	svc := NewService(NewMemoryStore(), nil, nil, nil, nil, nil)
+
+	// Unset config -> falls back to default Sri Lanka numbers
+	def := svc.GetHelpResourcesWithContext(ctx, "en")
+	if len(def.Lines) != 5 || def.Lines[0].Number != "1333" {
+		t.Fatalf("unexpected default lines: %+v", def.Lines)
+	}
+
+	// Configured help_numbers -> overrides lines and notice
+	svc.SetConfigReader(fakeConfigReader{
+		vals: map[string]map[string]any{
+			"help_numbers": {
+				"en": map[string]any{
+					"not_emergency_notice": "Custom emergency notice",
+					"lines": []any{
+						map[string]any{"number": "1333", "label": "CCCline", "description": "Updated 24/7"},
+						map[string]any{"number": "1926", "label": "NIMH", "description": "National"},
+					},
+				},
+			},
+		},
+	})
+	custom := svc.GetHelpResourcesWithContext(ctx, "en")
+	if custom.NotEmergencyNotice != "Custom emergency notice" || len(custom.Lines) != 2 || custom.Lines[0].Description != "Updated 24/7" {
+		t.Fatalf("expected custom help resources, got %+v", custom)
+	}
+
+	// Empty/invalid config -> safely falls back to defaults
+	svc.SetConfigReader(fakeConfigReader{
+		vals: map[string]map[string]any{
+			"help_numbers": {"en": map[string]any{"lines": []any{}}},
+		},
+	})
+	fallback := svc.GetHelpResourcesWithContext(ctx, "en")
+	if len(fallback.Lines) != 5 {
+		t.Fatalf("expected fallback to 5 default lines, got %+v", fallback.Lines)
+	}
+}
