@@ -209,5 +209,47 @@
     "enrolledSuccess": "Credits activated.",
     "portalTitle": "Organisation Utilisation",
     "cohortSuppressed": "Metrics are suppressed when fewer than 10 members are enrolled to protect confidentiality."
+  },
+  "Hub": {
+    "clientSectionTitle": "Care & Account Tools",
+    "client": {
+      "intakeTitle": "Clinical Intake",
+      "intakeDesc": "Complete or update your private intake questionnaire.",
+      "matchingTitle": "Care Matching",
+      "matchingDesc": "Browse practitioners matched to your language and goals.",
+      "appointmentsTitle": "Appointments",
+      "appointmentsDesc": "Book, reschedule, or manage upcoming sessions.",
+      "roomTitle": "Care Room",
+      "roomDesc": "Open encrypted messaging, voice, or video sessions.",
+      "walletTitle": "Session Wallet",
+      "walletDesc": "Check active session credits and expiration dates.",
+      "billingTitle": "Plans & Receipts",
+      "billingDesc": "Subscribe, top up via PayHere, and view discreet receipts.",
+      "wellnessTitle": "Wellness & Journal",
+      "wellnessDesc": "Track daily mood, self-assessments, and private notes.",
+      "enrollTitle": "Employer & NGO Access",
+      "enrollDesc": "Redeem a sponsored access code for session credits.",
+      "notificationsTitle": "Notification Preferences",
+      "notificationsDesc": "Configure SMS, WhatsApp, email, and quiet hours.",
+      "privacyTitle": "PDPA Data Requests",
+      "privacyDesc": "Request a data export or account deletion."
+    },
+    "practitionerSectionTitle": "Practice Workspace",
+    "practitioner": {
+      "applyTitle": "Practitioner Onboarding",
+      "applyDesc": "Submit credentials, modalities, and languages for verification.",
+      "notesTitle": "Clinical Notes (SOAP)",
+      "notesDesc": "Write, save, and sign encrypted session notes.",
+      "appointmentsTitle": "Session Schedule",
+      "appointmentsDesc": "Review upcoming client bookings and availability.",
+      "roomTitle": "Care Room",
+      "roomDesc": "Join encrypted client messaging and video rooms."
+    },
+    "adminLinksLabel": "Dedicated Admin Views",
+    "admin": {
+      "crisis": "Crisis Escalations",
+      "practitioners": "Practitioner Verification",
+      "orgs": "Organisations & Codes"
+    }
   }
 }

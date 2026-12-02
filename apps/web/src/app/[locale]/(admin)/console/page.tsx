@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/routing';
 import { apiClient } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ type AuditEntry = components['schemas']['AuditLogEntry'];
 export default function AdminConsolePage() {
   const tShell = useTranslations('Shells');
   const t = useTranslations('Admin');
+  const tHub = useTranslations('Hub');
 
   const [tab, setTab] = useState<AdminTab>('users');
   const [searchQuery, setSearchQuery] = useState('');
@@ -96,6 +98,33 @@ export default function AdminConsolePage() {
         <Button variant={tab === 'audit' ? 'default' : 'outline'} onClick={() => setTab('audit')}>
           {t('navAudit')}
         </Button>
+      </nav>
+
+      <nav
+        className="flex flex-wrap items-center gap-2 border-t border-[#e2ddd4] pt-3"
+        aria-label={tHub('adminLinksLabel')}
+      >
+        <span className="text-xs font-medium uppercase tracking-wide text-[#4a5759]">
+          {tHub('adminLinksLabel')}:
+        </span>
+        <Link
+          href="/console/crisis"
+          className="rounded-md border border-[#e2ddd4] bg-white px-3 py-1.5 text-sm font-medium text-[#1c2526] transition-colors hover:border-[#1d5b54]"
+        >
+          {tHub('admin.crisis')}
+        </Link>
+        <Link
+          href="/console/practitioners"
+          className="rounded-md border border-[#e2ddd4] bg-white px-3 py-1.5 text-sm font-medium text-[#1c2526] transition-colors hover:border-[#1d5b54]"
+        >
+          {tHub('admin.practitioners')}
+        </Link>
+        <Link
+          href="/console/orgs"
+          className="rounded-md border border-[#e2ddd4] bg-white px-3 py-1.5 text-sm font-medium text-[#1c2526] transition-colors hover:border-[#1d5b54]"
+        >
+          {tHub('admin.orgs')}
+        </Link>
       </nav>
 
       {tab === 'users' && (
