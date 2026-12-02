@@ -12,12 +12,14 @@ CREATE TABLE IF NOT EXISTS consent_documents (
     UNIQUE (kind, version, locale)
 );
 
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION prevent_published_consent_mutation()
 RETURNS TRIGGER AS $$
 BEGIN
     RAISE EXCEPTION 'published consent_documents are immutable: % is not permitted', TG_OP;
 END;
 $$ LANGUAGE plpgsql;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_consent_documents_immutable
     BEFORE UPDATE OR DELETE ON consent_documents

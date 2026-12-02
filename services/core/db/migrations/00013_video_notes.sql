@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS clinical_notes (
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION prevent_signed_note_mutation()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -33,6 +34,7 @@ BEGIN
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_clinical_notes_immutable
     BEFORE UPDATE OR DELETE ON clinical_notes

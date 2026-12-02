@@ -17,12 +17,14 @@ CREATE INDEX IF NOT EXISTS idx_audit_log_actor_at ON audit_log (actor_id, at DES
 CREATE INDEX IF NOT EXISTS idx_audit_log_entity_at ON audit_log (entity, entity_id, at DESC);
 
 -- Prevent UPDATE and DELETE on audit_log at the database level.
+-- +goose StatementBegin
 CREATE OR REPLACE FUNCTION prevent_audit_log_mutation()
 RETURNS TRIGGER AS $$
 BEGIN
     RAISE EXCEPTION 'audit_log is append-only: % is not permitted', TG_OP;
 END;
 $$ LANGUAGE plpgsql;
+-- +goose StatementEnd
 
 CREATE TRIGGER trg_audit_log_immutable
     BEFORE UPDATE OR DELETE ON audit_log
