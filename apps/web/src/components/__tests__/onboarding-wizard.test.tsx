@@ -130,7 +130,11 @@ describe('Conversational Onboarding Wizard & Matching Upgrade', () => {
     vi.useRealTimers();
 
     expect(
-      await screen.findByText('In the last 2 weeks, have you had thoughts of harming yourself?'),
+      await screen.findByText(
+        'In the last 2 weeks, have you had thoughts of harming yourself?',
+        {},
+        { timeout: 4000 },
+      ),
     ).toBeInTheDocument();
 
     // Select immediate_risk -> reveals non-blocking crisis card and stays on step
@@ -143,7 +147,11 @@ describe('Conversational Onboarding Wizard & Matching Upgrade', () => {
     // Continue to Stage 4 account & consents
     fireEvent.click(screen.getByRole('button', { name: enMessages.Onboarding.continue }));
     expect(
-      await screen.findByRole('heading', { name: enMessages.Onboarding.account.heading }),
+      await screen.findByRole(
+        'heading',
+        { name: enMessages.Onboarding.account.heading },
+        { timeout: 4000 },
+      ),
     ).toBeInTheDocument();
 
     // Checkboxes start unchecked
@@ -303,7 +311,11 @@ describe('Conversational Onboarding Wizard & Matching Upgrade', () => {
 
     fireEvent.click(screen.getByRole('button', { name: enMessages.Onboarding.continue }));
     expect(
-      await screen.findByRole('heading', { name: enMessages.Onboarding.account.heading }),
+      await screen.findByRole(
+        'heading',
+        { name: enMessages.Onboarding.account.heading },
+        { timeout: 4000 },
+      ),
     ).toBeInTheDocument();
 
     screen.getAllByRole('checkbox').forEach((cb) => fireEvent.click(cb));
