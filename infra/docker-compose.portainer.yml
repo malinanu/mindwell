@@ -1,0 +1,129 @@
+services:
+  migrate:
+    image: ghcr.io/malinanu/mindwell-core:${IMAGE_TAG:-latest}
+    command: ["/usr/local/bin/migrate", "up"]
+    restart: "no"
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      BLIND_INDEX_KEY: ${BLIND_INDEX_KEY}
+      SESSION_SECRET: ${SESSION_SECRET}
+      KEK_PROVIDER: ${KEK_PROVIDER:-file}
+      KEK_FILE_PATH: ${KEK_FILE_PATH:-/app/data/kek.key}
+    volumes:
+      - mindwell_kek:/app/data
+    networks:
+      - shared_net
+
+  api:
+    image: ghcr.io/malinanu/mindwell-core:${IMAGE_TAG:-latest}
+    command: ["/usr/local/bin/api"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      API_ADDR: ":8080"
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      KEK_PROVIDER: ${KEK_PROVIDER:-file}
+      KEK_FILE_PATH: ${KEK_FILE_PATH:-/app/data/kek.key}
+      OCI_VAULT_KEY_ID: ${OCI_VAULT_KEY_ID:-}
+      BLIND_INDEX_KEY: ${BLIND_INDEX_KEY}
+      SESSION_SECRET: ${SESSION_SECRET}
+      LIVEKIT_URL: ${LIVEKIT_URL}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+      STORAGE_USE_SSL: ${STORAGE_USE_SSL:-true}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM}
+      SMS_PROVIDER: ${SMS_PROVIDER:-fake}
+      TEXTLK_API_KEY: ${TEXTLK_API_KEY:-}
+      TEXTLK_SENDER_ID: ${TEXTLK_SENDER_ID:-MindWell}
+      PAYHERE_MERCHANT_ID: ${PAYHERE_MERCHANT_ID:-}
+      PAYHERE_MERCHANT_SECRET: ${PAYHERE_MERCHANT_SECRET:-}
+      PAYHERE_URL: ${PAYHERE_URL:-https://sandbox.payhere.lk/pay/checkout}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL}
+    volumes:
+      - mindwell_kek:/app/data
+    networks:
+      - mindwell_internal
+      - shared_net
+
+  worker:
+    image: ghcr.io/malinanu/mindwell-core:${IMAGE_TAG:-latest}
+    command: ["/usr/local/bin/worker"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      KEK_PROVIDER: ${KEK_PROVIDER:-file}
+      KEK_FILE_PATH: ${KEK_FILE_PATH:-/app/data/kek.key}
+      BLIND_INDEX_KEY: ${BLIND_INDEX_KEY}
+      SESSION_SECRET: ${SESSION_SECRET}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM}
+      SMS_PROVIDER: ${SMS_PROVIDER:-fake}
+      TEXTLK_API_KEY: ${TEXTLK_API_KEY:-}
+      TEXTLK_SENDER_ID: ${TEXTLK_SENDER_ID:-MindWell}
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-10}
+    volumes:
+      - mindwell_kek:/app/data
+    networks:
+      - mindwell_internal
+      - shared_net
+
+  web:
+    image: ghcr.io/malinanu/mindwell-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/v1}
+    networks:
+      - mindwell_internal
+
+  livekit:
+    image: livekit/livekit-server:v1.8-arm64
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "127.0.0.1:7880:7880"
+      - "7881:7881/tcp"
+      - "3478:3478/udp"
+      - "50000-50100:50000-50100/udp"
+    environment:
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+      LIVEKIT_TURN_DOMAIN: ${LIVEKIT_TURN_DOMAIN}
+    networks:
+      - mindwell_internal
+
+networks:
+  mindwell_internal:
+  shared_net:
+    name: ${SHARED_DOCKER_NETWORK:-shared_infra}
+    external: true
+
+volumes:
+  mindwell_kek:

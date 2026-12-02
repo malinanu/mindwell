@@ -1,0 +1,7 @@
+node_modules
+.next
+dist
+coverage.out
+services/core/internal/platform/db/sqlcgen
+services/core/internal/platform/httpx/api_gen.go
+apps/web/src/lib/api/schema.d.ts

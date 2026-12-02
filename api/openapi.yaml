@@ -1,0 +1,3095 @@
+openapi: 3.0.3
+info:
+  title: MindWell Sri Lanka API
+  version: 0.2.0
+  description: >
+    Contract-first API for MindWell Sri Lanka. All endpoints live under /v1,
+    return JSON with a common error envelope, and never expose protected health data
+    in URLs or logs.
+servers:
+  - url: http://localhost:8080/v1
+    description: Local development server
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness check
+      tags: [platform]
+      responses:
+        '200':
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /ready:
+    get:
+      operationId: getReady
+      summary: Readiness check (PostgreSQL and Redis)
+      tags: [platform]
+      responses:
+        '200':
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadyResponse'
+        '503':
+          description: Service dependencies unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/signup:
+    post:
+      operationId: postAuthSignup
+      summary: Register a new adult (18+) client account by email or phone
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignupRequest'
+      responses:
+        '201':
+          description: Account created and session started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Validation error or under-18 referral
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '409':
+          description: Account already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/login:
+    post:
+      operationId: postAuthLogin
+      summary: Sign in with email or phone and password
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated (or MFA challenge required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '423':
+          description: Account temporarily locked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/otp/send:
+    post:
+      operationId: postAuthOtpSend
+      summary: Send SMS OTP to a Sri Lankan or international phone number
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPSendRequest'
+      responses:
+        '202':
+          description: OTP queued for delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/otp/verify:
+    post:
+      operationId: postAuthOtpVerify
+      summary: Verify SMS OTP code
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyRequest'
+      responses:
+        '200':
+          description: OTP verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid or expired OTP
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/mfa/totp/enroll:
+    post:
+      operationId: postAuthMfaTotpEnroll
+      summary: Start TOTP MFA enrolment for the current user
+      tags: [identity]
+      responses:
+        '200':
+          description: TOTP provisioning URI and recovery codes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TOTPEnrollResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/mfa/totp/verify:
+    post:
+      operationId: postAuthMfaTotpVerify
+      summary: Verify a TOTP code or recovery code to complete MFA or activate enrolment
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TOTPVerifyRequest'
+      responses:
+        '200':
+          description: MFA verified
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid TOTP or recovery code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/password/reset:
+    post:
+      operationId: postAuthPasswordReset
+      summary: Request password reset via email link or SMS OTP
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+      responses:
+        '202':
+          description: Reset instructions queued if account exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /auth/password/reset/confirm:
+    post:
+      operationId: postAuthPasswordResetConfirm
+      summary: Confirm password reset with token or OTP and new password
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+      responses:
+        '200':
+          description: Password updated and all sessions revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '400':
+          description: Invalid token or weak/breached password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /auth/logout:
+    post:
+      operationId: postAuthLogout
+      summary: Revoke current session
+      tags: [identity]
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /auth/logout-all:
+    post:
+      operationId: postAuthLogoutAll
+      summary: Revoke all sessions for the authenticated user
+      tags: [identity]
+      responses:
+        '200':
+          description: All sessions revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /me:
+    get:
+      operationId: getMe
+      summary: Get current authenticated user profile, roles, and active role
+      tags: [identity]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    patch:
+      operationId: patchMe
+      summary: Update current user locale
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMeRequest'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+
+  /me/role:
+    post:
+      operationId: postMeRole
+      summary: Switch active role for the current session (audited)
+      tags: [identity]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchRoleRequest'
+      responses:
+        '200':
+          description: Active role switched
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '403':
+          description: Role not assigned to user or MFA required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /me/sessions:
+    get:
+      operationId: getMeSessions
+      summary: List active sessions for the current user
+      tags: [identity]
+      responses:
+        '200':
+          description: Active sessions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionListResponse'
+
+  /me/sessions/{id}:
+    delete:
+      operationId: deleteMeSession
+      summary: Revoke a specific session
+      tags: [identity]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Session revoked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /consents/documents:
+    get:
+      operationId: getConsentsDocuments
+      summary: List latest published consent documents by kind and locale
+      tags: [consent]
+      parameters:
+        - name: kind
+          in: query
+          schema:
+            type: string
+        - name: locale
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Consent documents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentDocumentListResponse'
+
+  /consents:
+    post:
+      operationId: postConsents
+      summary: Record acceptance of one or more consent documents
+      tags: [consent]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptConsentsRequest'
+      responses:
+        '201':
+          description: Consent recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentStatusResponse'
+
+  /consents/status:
+    get:
+      operationId: getConsentsStatus
+      summary: Check whether required consents are current for the authenticated user
+      tags: [consent]
+      parameters:
+        - name: locale
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Consent status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentStatusResponse'
+
+  /notifications/preferences:
+    get:
+      operationId: getNotificationsPreferences
+      summary: Get notification preferences for the authenticated user
+      tags: [notifications]
+      responses:
+        '200':
+          description: Notification preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreferences'
+    put:
+      operationId: putNotificationsPreferences
+      summary: Update notification preferences (crisis and security remain mandatory)
+      tags: [notifications]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationPreferences'
+      responses:
+        '200':
+          description: Updated notification preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPreferences'
+
+  /admin/users:
+    get:
+      operationId: getAdminUsers
+      summary: Search users by exact email or phone (via blind index)
+      tags: [admin]
+      parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Matching users (metadata only)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserListResponse'
+
+  /admin/users/{id}/suspend:
+    post:
+      operationId: postAdminUserSuspend
+      summary: Suspend or reactivate a user account
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSuspendRequest'
+      responses:
+        '200':
+          description: User status updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /admin/users/{id}/reset-mfa:
+    post:
+      operationId: postAdminUserResetMfa
+      summary: Reset a user's MFA factors (audited)
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: MFA factors cleared
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /admin/users/{id}/sessions:
+    get:
+      operationId: getAdminUserSessions
+      summary: List active sessions for a user
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: User sessions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionListResponse'
+
+  /admin/consents/documents:
+    post:
+      operationId: postAdminConsentDocument
+      summary: Publish a new immutable version of a consent document
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublishConsentDocumentRequest'
+      responses:
+        '201':
+          description: Published consent document
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentDocument'
+
+  /admin/config:
+    get:
+      operationId: getAdminConfig
+      summary: List versioned platform configuration entries
+      tags: [admin]
+      responses:
+        '200':
+          description: Config list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformConfigListResponse'
+
+  /admin/config/{key}:
+    put:
+      operationId: putAdminConfigKey
+      summary: Update a platform configuration entry (versioned and audited)
+      tags: [admin]
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePlatformConfigRequest'
+      responses:
+        '200':
+          description: Updated config entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformConfig'
+
+  /admin/audit-log:
+    get:
+      operationId: getAdminAuditLog
+      summary: Query audit log entries (audited access)
+      tags: [admin]
+      parameters:
+        - name: actor_id
+          in: query
+          schema:
+            type: string
+        - name: entity
+          in: query
+          schema:
+            type: string
+        - name: action
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [json, csv]
+      responses:
+        '200':
+          description: Audit log entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLogListResponse'
+
+  /help/resources:
+    get:
+      operationId: getHelpResources
+      summary: Get localised Sri Lanka crisis helpline resources and emergency notice
+      tags: [safety]
+      parameters:
+        - name: locale
+          in: query
+          schema:
+            type: string
+            enum: [en, si, ta]
+      responses:
+        '200':
+          description: Help resources
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelpResourcesResponse'
+
+  /risk-flags:
+    get:
+      operationId: getRiskFlags
+      summary: List risk flags for crisis console (supervisor/practitioner)
+      tags: [safety]
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, acknowledged, in_progress, closed]
+      responses:
+        '200':
+          description: Risk flags queue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskFlagListResponse'
+    post:
+      operationId: postRiskFlags
+      summary: Create a risk flag and trigger paging/escalation for high-level flags
+      tags: [safety]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRiskFlagRequest'
+      responses:
+        '201':
+          description: Risk flag created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskFlag'
+
+  /risk-flags/{id}/ack:
+    post:
+      operationId: postRiskFlagAck
+      summary: Acknowledge a risk flag within the 15-minute SLA
+      tags: [safety]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Risk flag acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskFlag'
+
+  /risk-flags/{id}/actions:
+    post:
+      operationId: postRiskFlagAction
+      summary: Record a crisis response action on a risk flag
+      tags: [safety]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RiskFlagActionRequest'
+      responses:
+        '200':
+          description: Action logged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskFlag'
+
+  /risk-flags/{id}/close:
+    post:
+      operationId: postRiskFlagClose
+      summary: Close a risk flag with a required outcome
+      tags: [safety]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseRiskFlagRequest'
+      responses:
+        '200':
+          description: Risk flag closed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiskFlag'
+
+  /practitioners:
+    get:
+      operationId: getPractitioners
+      summary: Public directory of active, verified practitioners
+      tags: [practitioners]
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
+        - name: specialty
+          in: query
+          schema:
+            type: string
+        - name: modality
+          in: query
+          schema:
+            type: string
+        - name: tier
+          in: query
+          schema:
+            type: string
+            enum: [associate, senior, consultant]
+        - name: clinical
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Active practitioners
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerListResponse'
+
+  /practitioners/{id}:
+    get:
+      operationId: getPractitionerById
+      summary: Public profile of an active verified practitioner
+      tags: [practitioners]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Practitioner profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerProfile'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /practitioner/apply:
+    post:
+      operationId: postPractitionerApply
+      summary: Submit practitioner onboarding application
+      tags: [practitioners]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PractitionerApplyRequest'
+      responses:
+        '201':
+          description: Application submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerProfile'
+
+  /practitioner/profile:
+    put:
+      operationId: putPractitionerProfile
+      summary: Update own practitioner profile draft or active details
+      tags: [practitioners]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PractitionerApplyRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerProfile'
+
+  /practitioner/credentials:
+    post:
+      operationId: postPractitionerCredentials
+      summary: Upload a credential document (AV scanned and encrypted before storage)
+      tags: [practitioners]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadCredentialRequest'
+      responses:
+        '201':
+          description: Credential uploaded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerCredential'
+
+  /admin/practitioners:
+    get:
+      operationId: getAdminPractitioners
+      summary: List practitioner applications for verification queue
+      tags: [admin]
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, pending_review, active, rejected, suspended]
+      responses:
+        '200':
+          description: Practitioner verification queue
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerListResponse'
+
+  /admin/practitioners/{id}/approve:
+    post:
+      operationId: postAdminPractitionerApprove
+      summary: Approve a practitioner application (requires signed practitioner_agreement)
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovePractitionerRequest'
+      responses:
+        '200':
+          description: Practitioner approved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerProfile'
+
+  /admin/practitioners/{id}/reject:
+    post:
+      operationId: postAdminPractitionerReject
+      summary: Reject a practitioner application with a reason
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectPractitionerRequest'
+      responses:
+        '200':
+          description: Practitioner rejected
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PractitionerProfile'
+
+  /credits/balance:
+    get:
+      operationId: getCreditsBalance
+      summary: Get client credit balance by tier and source
+      tags: [entitlements]
+      responses:
+        '200':
+          description: Credit balance
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditBalanceResponse'
+
+  /credits/ledger:
+    get:
+      operationId: getCreditsLedger
+      summary: Get client append-only credit ledger history
+      tags: [entitlements]
+      responses:
+        '200':
+          description: Credit ledger entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditLedgerResponse'
+
+  /practitioner/availability:
+    put:
+      operationId: putPractitionerAvailability
+      summary: Replace weekly availability rules for the authenticated practitioner
+      tags: [scheduling]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAvailabilityRequest'
+      responses:
+        '200':
+          description: Availability updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /practitioners/{id}/slots:
+    get:
+      operationId: getPractitionerSlots
+      summary: Generate available 30 or 50-minute slots for a practitioner
+      tags: [scheduling]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: duration_min
+          in: query
+          schema:
+            type: integer
+            enum: [30, 50]
+      responses:
+        '200':
+          description: Available slots
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotListResponse'
+
+  /appointments:
+    get:
+      operationId: getAppointments
+      summary: List appointments for the authenticated client or practitioner
+      tags: [scheduling]
+      responses:
+        '200':
+          description: Appointments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppointmentListResponse'
+    post:
+      operationId: postAppointments
+      summary: Book an appointment (atomically spends 1 credit, supports Idempotency-Key)
+      tags: [scheduling]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookAppointmentRequest'
+      responses:
+        '201':
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        '409':
+          description: Slot conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /appointments/{id}/cancel:
+    post:
+      operationId: postAppointmentCancel
+      summary: Cancel an appointment (refunds credit if >24h before start or practitioner-cancelled)
+      tags: [scheduling]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelAppointmentRequest'
+      responses:
+        '200':
+          description: Appointment cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+
+  /intake/form:
+    get:
+      operationId: getIntakeForm
+      summary: Get localized schema-driven intake questionnaire
+      tags: [intake]
+      parameters:
+        - name: locale
+          in: query
+          schema:
+            type: string
+            enum: [en, si, ta]
+      responses:
+        '200':
+          description: Intake form schema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntakeFormResponse'
+
+  /intake/responses:
+    post:
+      operationId: postIntakeResponses
+      summary: Save draft or submit encrypted intake response (scores risk 0-3 on submit)
+      tags: [intake]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitIntakeRequest'
+      responses:
+        '201':
+          description: Intake saved or submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntakeResultResponse'
+
+  /intake/responses/latest:
+    get:
+      operationId: getIntakeResponsesLatest
+      summary: Get latest intake response for client or assigned practitioner
+      tags: [intake]
+      parameters:
+        - name: client_id
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Latest intake response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntakeResultResponse'
+
+  /rooms:
+    get:
+      operationId: getRooms
+      summary: List messaging rooms for the authenticated client or practitioner
+      tags: [messaging]
+      responses:
+        '200':
+          description: Rooms
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomListResponse'
+
+  /rooms/{id}/messages:
+    get:
+      operationId: getRoomMessages
+      summary: List decrypted messages in a room with cursor pagination
+      tags: [messaging]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Messages
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageListResponse'
+    post:
+      operationId: postRoomMessages
+      summary: Send an encrypted message in a room (4,000 char limit, async keyword scan)
+      tags: [messaging]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '201':
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomMessage'
+
+  /matching/suggestions:
+    get:
+      operationId: getMatchingSuggestions
+      summary: Get top 3 matched verified practitioners (never non-clinical for risk 2-3)
+      tags: [matching]
+      responses:
+        '200':
+          description: Match suggestions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSuggestionListResponse'
+
+  /matching/choose:
+    post:
+      operationId: postMatchingChoose
+      summary: Choose a practitioner and create care assignment + encrypted messaging room
+      tags: [matching]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChooseMatchRequest'
+      responses:
+        '201':
+          description: Assignment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareAssignment'
+
+  /matching/switch:
+    post:
+      operationId: postMatchingSwitch
+      summary: Switch practitioner (ends old assignment, creates new room, revokes old access)
+      tags: [matching]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SwitchMatchRequest'
+      responses:
+        '201':
+          description: Switched practitioner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareAssignment'
+
+  /admin/assignments/{id}/reassign:
+    post:
+      operationId: postAdminAssignmentReassign
+      summary: Reassign a client to a new practitioner with an audited reason
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReassignRequest'
+      responses:
+        '200':
+          description: Reassigned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareAssignment'
+
+  /appointments/{id}/join:
+    post:
+      operationId: postAppointmentJoin
+      summary: Mint a LiveKit room token (valid 10m before start to 15m after end)
+      tags: [video]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: LiveKit join token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinCallResponse'
+
+  /livekit/webhook:
+    post:
+      operationId: postLivekitWebhook
+      summary: Receive LiveKit participant join/leave events
+      tags: [video]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiveKitWebhookRequest'
+      responses:
+        '200':
+          description: Processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /clients/{id}/notes:
+    get:
+      operationId: getClientNotes
+      summary: List clinical notes for a client (audited; treating practitioner, supervisor, or break-glass)
+      tags: [notes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Clinical notes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalNoteListResponse'
+
+  /appointments/{id}/notes:
+    post:
+      operationId: postAppointmentNotes
+      summary: Create or autosave an encrypted clinical note draft
+      tags: [notes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveNoteRequest'
+      responses:
+        '201':
+          description: Draft saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalNote'
+
+  /notes/{id}/sign:
+    post:
+      operationId: postNoteSign
+      summary: Sign a clinical note (becomes immutable)
+      tags: [notes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Signed note
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalNote'
+
+  /notes/{id}/amend:
+    post:
+      operationId: postNoteAmend
+      summary: Amend a signed note (creates linked new version with reason)
+      tags: [notes]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AmendNoteRequest'
+      responses:
+        '201':
+          description: Amended note created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalNote'
+
+  /plans:
+    get:
+      operationId: getPlans
+      summary: List active LKR pricing plans
+      tags: [billing]
+      responses:
+        '200':
+          description: Active plans
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanListResponse'
+
+  /checkout:
+    post:
+      operationId: postCheckout
+      summary: Create an order and return signed PayHere checkout fields
+      tags: [billing]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '201':
+          description: Signed PayHere form fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+
+  /payhere/notify:
+    post:
+      operationId: postPayhereNotify
+      summary: PayHere payment webhook (md5sig verified, idempotent)
+      tags: [billing]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayHereNotifyRequest'
+      responses:
+        '200':
+          description: Notification processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /invoices:
+    get:
+      operationId: getInvoices
+      summary: List discreet client receipts (no clinical wording)
+      tags: [billing]
+      responses:
+        '200':
+          description: Invoices
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceListResponse'
+
+  /articles:
+    get:
+      operationId: getArticles
+      summary: List published articles by locale and tag
+      tags: [content]
+      parameters:
+        - name: locale
+          in: query
+          schema:
+            type: string
+            enum: [en, si, ta]
+        - name: tag
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Articles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleListResponse'
+
+  /articles/{slug}:
+    get:
+      operationId: getArticleBySlug
+      summary: Get published article by slug and locale
+      tags: [content]
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: locale
+          in: query
+          schema:
+            type: string
+            enum: [en, si, ta]
+      responses:
+        '200':
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+
+  /privacy/requests:
+    get:
+      operationId: getPrivacyRequests
+      summary: List PDPA data requests for current user
+      tags: [privacy]
+      responses:
+        '200':
+          description: Data requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequestListResponse'
+    post:
+      operationId: postPrivacyRequests
+      summary: Submit a PDPA access, correction, erasure, or withdrawal request
+      tags: [privacy]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDataRequest'
+      responses:
+        '201':
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataRequest'
+
+  /privacy/export/{id}:
+    get:
+      operationId: getPrivacyExport
+      summary: Download self-service PDPA JSON export
+      tags: [privacy]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Export package
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataExportResponse'
+
+  /assessments/{instrument}:
+    get:
+      operationId: getAssessment
+      summary: Get localized PHQ-9 or GAD-7 instrument questions
+      tags: [wellness]
+      parameters:
+        - name: instrument
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [phq9, gad7]
+        - name: locale
+          in: query
+          schema:
+            type: string
+            enum: [en, si, ta]
+      responses:
+        '200':
+          description: Assessment instrument
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentFormResponse'
+
+  /assessments/{instrument}/results:
+    post:
+      operationId: postAssessmentResult
+      summary: Submit PHQ-9 or GAD-7 answers (PHQ-9 item 9 > 0 raises risk flag)
+      tags: [wellness]
+      parameters:
+        - name: instrument
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [phq9, gad7]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitAssessmentRequest'
+      responses:
+        '201':
+          description: Assessment scored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentResult'
+
+  /mood:
+    get:
+      operationId: getMood
+      summary: Get 30-day mood trend
+      tags: [wellness]
+      responses:
+        '200':
+          description: Mood entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoodListResponse'
+    post:
+      operationId: postMood
+      summary: Log daily mood (1-5)
+      tags: [wellness]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMoodRequest'
+      responses:
+        '201':
+          description: Mood logged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MoodEntry'
+
+  /journal:
+    get:
+      operationId: getJournal
+      summary: List private encrypted journal entries
+      tags: [wellness]
+      responses:
+        '200':
+          description: Journal entries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalListResponse'
+    post:
+      operationId: postJournal
+      summary: Save encrypted private journal entry
+      tags: [wellness]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJournalRequest'
+      responses:
+        '201':
+          description: Journal saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JournalEntry'
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, version]
+      properties:
+        status:
+          type: string
+          example: ok
+        version:
+          type: string
+          example: 0.2.0
+    ReadyResponse:
+      type: object
+      required: [status, postgres, redis]
+      properties:
+        status:
+          type: string
+          example: ready
+        postgres:
+          type: string
+          example: ok
+        redis:
+          type: string
+          example: ok
+    StatusResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+    ErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        field:
+          type: string
+          nullable: true
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+
+    SignupRequest:
+      type: object
+      required: [password, dob_year, locale]
+      properties:
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        password:
+          type: string
+          minLength: 10
+        dob_year:
+          type: integer
+        locale:
+          type: string
+          enum: [en, si, ta]
+
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+        password:
+          type: string
+
+    OTPSendRequest:
+      type: object
+      required: [phone, purpose]
+      properties:
+        phone:
+          type: string
+        purpose:
+          type: string
+          enum: [login, verify_phone, password_reset]
+
+    OTPVerifyRequest:
+      type: object
+      required: [phone, code, purpose]
+      properties:
+        phone:
+          type: string
+        code:
+          type: string
+        purpose:
+          type: string
+          enum: [login, verify_phone, password_reset]
+
+    TOTPEnrollResponse:
+      type: object
+      required: [secret, otpauth_uri, recovery_codes]
+      properties:
+        secret:
+          type: string
+        otpauth_uri:
+          type: string
+        recovery_codes:
+          type: array
+          items:
+            type: string
+
+    TOTPVerifyRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+
+    PasswordResetRequest:
+      type: object
+      required: [identifier, channel]
+      properties:
+        identifier:
+          type: string
+        channel:
+          type: string
+          enum: [email, sms]
+
+    PasswordResetConfirmRequest:
+      type: object
+      required: [token, new_password]
+      properties:
+        token:
+          type: string
+        new_password:
+          type: string
+          minLength: 10
+
+    AuthResponse:
+      type: object
+      required: [user, mfa_required]
+      properties:
+        token:
+          type: string
+          nullable: true
+        mfa_required:
+          type: boolean
+        user:
+          $ref: '#/components/schemas/UserProfile'
+
+    UserProfile:
+      type: object
+      required: [id, locale, status, active_role, roles, mfa_enabled]
+      properties:
+        id:
+          type: string
+          format: uuid
+        locale:
+          type: string
+          enum: [en, si, ta]
+        status:
+          type: string
+        active_role:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        mfa_enabled:
+          type: boolean
+
+    UpdateMeRequest:
+      type: object
+      required: [locale]
+      properties:
+        locale:
+          type: string
+          enum: [en, si, ta]
+
+    SwitchRoleRequest:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+
+    SessionInfo:
+      type: object
+      required: [id, active_role, device, created_at, expires_at, current]
+      properties:
+        id:
+          type: string
+          format: uuid
+        active_role:
+          type: string
+        device:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        current:
+          type: boolean
+
+    SessionListResponse:
+      type: object
+      required: [sessions]
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SessionInfo'
+
+    ConsentDocument:
+      type: object
+      required: [id, kind, version, locale, title, body_md, effective_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [terms, privacy, telehealth, recording, data_sharing, emergency_notice, practitioner_agreement]
+        version:
+          type: integer
+        locale:
+          type: string
+          enum: [en, si, ta]
+        title:
+          type: string
+        body_md:
+          type: string
+        effective_at:
+          type: string
+          format: date-time
+
+    ConsentDocumentListResponse:
+      type: object
+      required: [documents]
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentDocument'
+
+    AcceptConsentsRequest:
+      type: object
+      required: [document_ids]
+      properties:
+        document_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    ConsentStatusResponse:
+      type: object
+      required: [complete, missing_kinds]
+      properties:
+        complete:
+          type: boolean
+        missing_kinds:
+          type: array
+          items:
+            type: string
+
+    NotificationPreferences:
+      type: object
+      required: [sms_enabled, email_enabled, push_enabled, quiet_hours_enabled, crisis_locked, security_locked]
+      properties:
+        sms_enabled:
+          type: boolean
+        email_enabled:
+          type: boolean
+        push_enabled:
+          type: boolean
+        quiet_hours_enabled:
+          type: boolean
+        crisis_locked:
+          type: boolean
+        security_locked:
+          type: boolean
+
+    AdminUserSummary:
+      type: object
+      required: [id, status, locale, roles, mfa_enabled, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        locale:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        mfa_enabled:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    AdminUserListResponse:
+      type: object
+      required: [users]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUserSummary'
+
+    AdminSuspendRequest:
+      type: object
+      required: [suspended, reason]
+      properties:
+        suspended:
+          type: boolean
+        reason:
+          type: string
+
+    PublishConsentDocumentRequest:
+      type: object
+      required: [kind, locale, title, body_md]
+      properties:
+        kind:
+          type: string
+          enum: [terms, privacy, telehealth, recording, data_sharing, emergency_notice, practitioner_agreement]
+        locale:
+          type: string
+          enum: [en, si, ta]
+        title:
+          type: string
+        body_md:
+          type: string
+
+    PlatformConfig:
+      type: object
+      required: [key, version, value, updated_at]
+      properties:
+        key:
+          type: string
+        version:
+          type: integer
+        value:
+          type: object
+          additionalProperties: true
+        updated_at:
+          type: string
+          format: date-time
+
+    PlatformConfigListResponse:
+      type: object
+      required: [configs]
+      properties:
+        configs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlatformConfig'
+
+    UpdatePlatformConfigRequest:
+      type: object
+      required: [value, reason]
+      properties:
+        value:
+          type: object
+          additionalProperties: true
+        reason:
+          type: string
+
+    AuditLogEntry:
+      type: object
+      required: [id, actor_id, actor_role, action, entity, entity_id, reason, ip_hash, prev_hash, hash, at]
+      properties:
+        id:
+          type: integer
+          format: int64
+        actor_id:
+          type: string
+          format: uuid
+        actor_role:
+          type: string
+        action:
+          type: string
+        entity:
+          type: string
+        entity_id:
+          type: string
+        reason:
+          type: string
+        ip_hash:
+          type: string
+        prev_hash:
+          type: string
+        hash:
+          type: string
+        at:
+          type: string
+          format: date-time
+
+    AuditLogListResponse:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLogEntry'
+
+    HelpLine:
+      type: object
+      required: [number, label, description]
+      properties:
+        number:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+
+    HelpResourcesResponse:
+      type: object
+      required: [locale, not_emergency_notice, lines]
+      properties:
+        locale:
+          type: string
+        not_emergency_notice:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/HelpLine'
+
+    RiskFlag:
+      type: object
+      required: [id, client_id, source, level, status, escalation_level, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum: [intake, keyword, practitioner, assessment]
+        level:
+          type: integer
+          minimum: 0
+          maximum: 3
+        status:
+          type: string
+          enum: [open, acknowledged, in_progress, closed]
+        assigned_to:
+          type: string
+          format: uuid
+          nullable: true
+        escalation_level:
+          type: integer
+        outcome:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        acknowledged_at:
+          type: string
+          format: date-time
+          nullable: true
+        closed_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    RiskFlagListResponse:
+      type: object
+      required: [flags]
+      properties:
+        flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiskFlag'
+
+    CreateRiskFlagRequest:
+      type: object
+      required: [client_id, source, level]
+      properties:
+        client_id:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum: [intake, keyword, practitioner, assessment]
+        level:
+          type: integer
+          minimum: 0
+          maximum: 3
+        note:
+          type: string
+
+    RiskFlagActionRequest:
+      type: object
+      required: [action, summary]
+      properties:
+        action:
+          type: string
+        summary:
+          type: string
+
+    CloseRiskFlagRequest:
+      type: object
+      required: [outcome]
+      properties:
+        outcome:
+          type: string
+
+    PractitionerProfile:
+      type: object
+      required: [id, display_name, category, is_clinical, tier, years_experience, status, languages, specialties, modalities, bio_by_locale, capacity]
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        category:
+          type: string
+          enum: [psychiatrist, clinical_psychologist, counsellor, social_worker, life_coach, mentor, religious_counsellor, interpreter]
+        is_clinical:
+          type: boolean
+        tier:
+          type: string
+          enum: [associate, senior, consultant]
+        years_experience:
+          type: integer
+        status:
+          type: string
+          enum: [draft, pending_review, active, rejected, suspended]
+        languages:
+          type: array
+          items:
+            type: string
+        specialties:
+          type: array
+          items:
+            type: string
+        modalities:
+          type: array
+          items:
+            type: string
+        bio_by_locale:
+          type: object
+          additionalProperties:
+            type: string
+        capacity:
+          type: integer
+
+    PractitionerListResponse:
+      type: object
+      required: [practitioners]
+      properties:
+        practitioners:
+          type: array
+          items:
+            $ref: '#/components/schemas/PractitionerProfile'
+
+    PractitionerApplyRequest:
+      type: object
+      required: [display_name, category, is_clinical, tier, years_experience, languages, specialties, modalities, bio_by_locale]
+      properties:
+        display_name:
+          type: string
+        category:
+          type: string
+          enum: [psychiatrist, clinical_psychologist, counsellor, social_worker, life_coach, mentor, religious_counsellor, interpreter]
+        is_clinical:
+          type: boolean
+        tier:
+          type: string
+          enum: [associate, senior, consultant]
+        years_experience:
+          type: integer
+        languages:
+          type: array
+          items:
+            type: string
+        specialties:
+          type: array
+          items:
+            type: string
+        modalities:
+          type: array
+          items:
+            type: string
+        bio_by_locale:
+          type: object
+          additionalProperties:
+            type: string
+        capacity:
+          type: integer
+
+    UploadCredentialRequest:
+      type: object
+      required: [type, issuer, number, filename, content_base64]
+      properties:
+        type:
+          type: string
+        issuer:
+          type: string
+        number:
+          type: string
+        filename:
+          type: string
+        content_base64:
+          type: string
+
+    PractitionerCredential:
+      type: object
+      required: [id, practitioner_id, type, issuer, file_key, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        practitioner_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        issuer:
+          type: string
+        file_key:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    ApprovePractitionerRequest:
+      type: object
+      required: [tier, review_score, background_clear]
+      properties:
+        tier:
+          type: string
+          enum: [associate, senior, consultant]
+        review_score:
+          type: integer
+          minimum: 0
+          maximum: 100
+        background_clear:
+          type: boolean
+        notes:
+          type: string
+
+    RejectPractitionerRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+
+    CreditBalanceResponse:
+      type: object
+      required: [total, by_tier, by_source]
+      properties:
+        total:
+          type: integer
+        by_tier:
+          type: object
+          additionalProperties:
+            type: integer
+        by_source:
+          type: object
+          additionalProperties:
+            type: integer
+
+    CreditLedgerEntry:
+      type: object
+      required: [id, delta, source, max_tier, reason, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        delta:
+          type: integer
+        source:
+          type: string
+        max_tier:
+          type: string
+        reason:
+          type: string
+        ref_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    CreditLedgerResponse:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditLedgerEntry'
+
+    AvailabilityRuleInput:
+      type: object
+      required: [weekday, start_min, end_min, tz]
+      properties:
+        weekday:
+          type: integer
+          minimum: 0
+          maximum: 6
+        start_min:
+          type: integer
+        end_min:
+          type: integer
+        tz:
+          type: string
+
+    UpdateAvailabilityRequest:
+      type: object
+      required: [rules]
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityRuleInput'
+
+    TimeSlot:
+      type: object
+      required: [starts_at, ends_at]
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+
+    SlotListResponse:
+      type: object
+      required: [slots]
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeSlot'
+
+    BookAppointmentRequest:
+      type: object
+      required: [practitioner_id, starts_at, ends_at, modality]
+      properties:
+        practitioner_id:
+          type: string
+          format: uuid
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        modality:
+          type: string
+          enum: [live_chat, voice, video, sign_language]
+
+    CancelAppointmentRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+
+    Appointment:
+      type: object
+      required: [id, client_id, practitioner_id, starts_at, ends_at, modality, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        practitioner_id:
+          type: string
+          format: uuid
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        modality:
+          type: string
+        status:
+          type: string
+
+    AppointmentListResponse:
+      type: object
+      required: [appointments]
+      properties:
+        appointments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Appointment'
+
+    IntakeQuestion:
+      type: object
+      required: [id, kind, prompt]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+        prompt:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+
+    IntakeFormResponse:
+      type: object
+      required: [version, locale, questions]
+      properties:
+        version:
+          type: integer
+        locale:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntakeQuestion'
+
+    SubmitIntakeRequest:
+      type: object
+      required: [version, submit, answers]
+      properties:
+        version:
+          type: integer
+        submit:
+          type: boolean
+        answers:
+          type: object
+          additionalProperties: true
+
+    IntakeResultResponse:
+      type: object
+      required: [id, version, status, risk_level, answers, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        status:
+          type: string
+        risk_level:
+          type: integer
+        answers:
+          type: object
+          additionalProperties: true
+        updated_at:
+          type: string
+          format: date-time
+
+    RoomSummary:
+      type: object
+      required: [id, client_id, practitioner_id, active, unread_count, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        practitioner_id:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+        unread_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+
+    RoomListResponse:
+      type: object
+      required: [rooms]
+      properties:
+        rooms:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomSummary'
+
+    RoomMessage:
+      type: object
+      required: [id, room_id, sender_id, kind, body, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+        sender_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        body:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    MessageListResponse:
+      type: object
+      required: [messages]
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomMessage'
+        next_cursor:
+          type: string
+          nullable: true
+
+    SendMessageRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          maxLength: 4000
+        kind:
+          type: string
+          enum: [text, file, voice]
+
+    MatchSuggestion:
+      type: object
+      required: [practitioner, score, reasons]
+      properties:
+        practitioner:
+          $ref: '#/components/schemas/PractitionerProfile'
+        score:
+          type: number
+        reasons:
+          type: array
+          items:
+            type: string
+
+    MatchSuggestionListResponse:
+      type: object
+      required: [suggestions]
+      properties:
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchSuggestion'
+
+    ChooseMatchRequest:
+      type: object
+      required: [practitioner_id]
+      properties:
+        practitioner_id:
+          type: string
+          format: uuid
+
+    SwitchMatchRequest:
+      type: object
+      required: [new_practitioner_id, reason]
+      properties:
+        new_practitioner_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+
+    ReassignRequest:
+      type: object
+      required: [new_practitioner_id, reason]
+      properties:
+        new_practitioner_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+
+    CareAssignment:
+      type: object
+      required: [id, client_id, practitioner_id, room_id, status, started_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        practitioner_id:
+          type: string
+          format: uuid
+        room_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        started_at:
+          type: string
+          format: date-time
+
+    JoinCallResponse:
+      type: object
+      required: [token, livekit_url, room_name, expires_at]
+      properties:
+        token:
+          type: string
+        livekit_url:
+          type: string
+        room_name:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+
+    LiveKitWebhookRequest:
+      type: object
+      required: [event, room_name]
+      properties:
+        event:
+          type: string
+        room_name:
+          type: string
+        participant_id:
+          type: string
+
+    SaveNoteRequest:
+      type: object
+      required: [format, body]
+      properties:
+        format:
+          type: string
+          enum: [soap, free]
+        body:
+          type: string
+
+    AmendNoteRequest:
+      type: object
+      required: [body, reason]
+      properties:
+        body:
+          type: string
+        reason:
+          type: string
+
+    ClinicalNote:
+      type: object
+      required: [id, appointment_id, client_id, practitioner_id, format, body, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        appointment_id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        practitioner_id:
+          type: string
+          format: uuid
+        format:
+          type: string
+        body:
+          type: string
+        signed_at:
+          type: string
+          format: date-time
+          nullable: true
+        amended_from:
+          type: string
+          format: uuid
+          nullable: true
+        amend_reason:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    ClinicalNoteListResponse:
+      type: object
+      required: [notes]
+      properties:
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClinicalNote'
+
+    Plan:
+      type: object
+      required: [id, kind, credits, price_cents, currency, tier]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        credits:
+          type: integer
+        price_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        tier:
+          type: string
+
+    PlanListResponse:
+      type: object
+      required: [plans]
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Plan'
+
+    CheckoutRequest:
+      type: object
+      required: [plan_id]
+      properties:
+        plan_id:
+          type: string
+          format: uuid
+        concession_code:
+          type: string
+
+    CheckoutResponse:
+      type: object
+      required: [order_id, payhere_url, fields]
+      properties:
+        order_id:
+          type: string
+        payhere_url:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+
+    PayHereNotifyRequest:
+      type: object
+      required: [merchant_id, order_id, payment_id, payhere_amount, payhere_currency, status_code, md5sig]
+      properties:
+        merchant_id:
+          type: string
+        order_id:
+          type: string
+        payment_id:
+          type: string
+        payhere_amount:
+          type: string
+        payhere_currency:
+          type: string
+        status_code:
+          type: string
+        md5sig:
+          type: string
+
+    Invoice:
+      type: object
+      required: [order_id, description, amount_cents, currency, status, issued_at]
+      properties:
+        order_id:
+          type: string
+        description:
+          type: string
+        amount_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        status:
+          type: string
+        issued_at:
+          type: string
+          format: date-time
+
+    InvoiceListResponse:
+      type: object
+      required: [invoices]
+      properties:
+        invoices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Invoice'
+
+    Article:
+      type: object
+      required: [id, slug, locale, title, body_md, tags]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        locale:
+          type: string
+        title:
+          type: string
+        body_md:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    ArticleListResponse:
+      type: object
+      required: [articles]
+      properties:
+        articles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Article'
+
+    CreateDataRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [access, correction, erasure, withdrawal]
+        details:
+          type: string
+
+    DataRequest:
+      type: object
+      required: [id, kind, status, due_at, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+        status:
+          type: string
+        due_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    DataRequestListResponse:
+      type: object
+      required: [requests]
+      properties:
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/DataRequest'
+
+    DataExportResponse:
+      type: object
+      required: [request_id, generated_at, manifest_sha256, data]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        generated_at:
+          type: string
+          format: date-time
+        manifest_sha256:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+
+    AssessmentFormResponse:
+      type: object
+      required: [instrument, locale, questions]
+      properties:
+        instrument:
+          type: string
+        locale:
+          type: string
+        questions:
+          type: array
+          items:
+            type: string
+
+    SubmitAssessmentRequest:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          items:
+            type: integer
+
+    AssessmentResult:
+      type: object
+      required: [id, instrument, score, severity, taken_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        instrument:
+          type: string
+        score:
+          type: integer
+        severity:
+          type: string
+        taken_at:
+          type: string
+          format: date-time
+
+    CreateMoodRequest:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: integer
+          minimum: 1
+          maximum: 5
+        shared:
+          type: boolean
+
+    MoodEntry:
+      type: object
+      required: [id, value, shared, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        value:
+          type: integer
+        shared:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    MoodListResponse:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/MoodEntry'
+
+    CreateJournalRequest:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+        shared:
+          type: boolean
+
+    JournalEntry:
+      type: object
+      required: [id, body, shared, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        body:
+          type: string
+        shared:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+
+    JournalListResponse:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/JournalEntry'

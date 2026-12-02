@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #faf8f5;
+  --bg-surface: #f2efe9;
+  --bg-elevated: #ffffff;
+  --ink-primary: #1c2526;
+  --ink-secondary: #4a5759;
+  --brand-primary: #1d5b54;
+  --brand-primary-hover: #164741;
+  --brand-accent: #b85d3b;
+  --crisis-bg: #9e2a2b;
+  --border-subtle: #e2ddd4;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-noto-sans), var(--font-noto-sinhala), var(--font-noto-tamil), sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Generous line-height for Sinhala & Tamil vowel signs/diacritics */
+html[lang="si"] body,
+html[lang="ta"] body {
+  line-height: 1.8;
+}

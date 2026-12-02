@@ -1,0 +1,100 @@
+services:
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - public
+      - internal
+
+  api:
+    image: ghcr.io/${GITHUB_REPO_OWNER:-malinanu}/mindwell-core:${IMAGE_TAG:-latest}
+    command: ["/usr/local/bin/api"]
+    restart: unless-stopped
+    env_file: .env.staging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+
+  worker:
+    image: ghcr.io/${GITHUB_REPO_OWNER:-malinanu}/mindwell-core:${IMAGE_TAG:-latest}
+    command: ["/usr/local/bin/worker"]
+    restart: unless-stopped
+    env_file: .env.staging
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+
+  web:
+    image: ghcr.io/${GITHUB_REPO_OWNER:-malinanu}/mindwell-web:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env.staging
+    networks:
+      - internal
+
+  livekit:
+    image: livekit/livekit-server:v1.8-arm64
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7881:7881/tcp"
+      - "3478:3478/udp"
+      - "50000-50100:50000-50100/udp"
+    networks:
+      - public
+      - internal
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: .env.staging
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindwell"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+networks:
+  public:
+  internal:
+    internal: true
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:
+  redis_data:

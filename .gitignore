@@ -1,0 +1,28 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.key
+!infra/dev-kek.example
+
+# Binaries & build outputs
+bin/
+dist/
+coverage.out
+coverage.html
+
+# Go
+services/core/tmp/
+
+# Node / Next.js
+apps/web/node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/playwright-report/
+apps/web/test-results/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
