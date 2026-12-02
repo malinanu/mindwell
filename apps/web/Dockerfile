@@ -4,7 +4,7 @@ WORKDIR /app
 ARG NEXT_PUBLIC_API_URL=/v1
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci || npm install --no-audit --no-fund
 COPY . .
 RUN npm run build
 
