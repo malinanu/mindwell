@@ -121,6 +121,28 @@ func (h *Handler) PostAppointmentCancel(c *gin.Context, id uuid.UUID) {
 	c.JSON(http.StatusOK, mapAppointment(appt))
 }
 
+// GetCalendarIcs exports a neutral ICS feed with no clinical or practitioner details (MW-SCH-08).
+func (h *Handler) GetCalendarIcs(c *gin.Context) {
+	actor, ok := httpx.ActorFromContext(c)
+	if !ok {
+		httpx.WriteError(c, http.StatusUnauthorized, "unauthorized", "Authentication required", nil)
+		return
+	}
+	list := h.svc.ListForUser(c.Request.Context(), actor.UserID)
+	out := "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//MindWell Sri Lanka//Calendar//EN\r\n"
+	for _, a := range list {
+		if a.Status != "booked" {
+			continue
+		}
+		out += "BEGIN:VEVENT\r\nUID:" + a.ID.String() + "@mindwell.lk\r\n" +
+			"DTSTART:" + a.StartsAt.UTC().Format("20060102T150405Z") + "\r\n" +
+			"DTEND:" + a.EndsAt.UTC().Format("20060102T150405Z") + "\r\n" +
+			"SUMMARY:MindWell session\r\nEND:VEVENT\r\n"
+	}
+	out += "END:VCALENDAR\r\n"
+	c.Data(http.StatusOK, "text/calendar; charset=utf-8", []byte(out))
+}
+
 func (h *Handler) writeError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, ErrSlotConflict):

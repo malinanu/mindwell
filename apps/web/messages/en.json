@@ -200,5 +200,14 @@
     "notesTitle": "Clinical notes (SOAP)",
     "saveDraft": "Save draft",
     "signNote": "Sign note"
+  },
+  "Orgs": {
+    "enrollTitle": "Employer, NGO & Insurance Access",
+    "enrollSubtitle": "Redeem an access code to activate your sponsored session credits.",
+    "codeLabel": "Access code",
+    "enrollSubmit": "Activate credits",
+    "enrolledSuccess": "Credits activated.",
+    "portalTitle": "Organisation Utilisation",
+    "cohortSuppressed": "Metrics are suppressed when fewer than 10 members are enrolled to protect confidentiality."
   }
 }

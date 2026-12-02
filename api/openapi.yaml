@@ -1698,6 +1698,110 @@ paths:
               schema:
                 $ref: '#/components/schemas/JournalEntry'
 
+  /orgs/{id}/programs:
+    post:
+      operationId: postOrgProgram
+      summary: Create a corporate, NGO, or insurance programme
+      tags: [orgs]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrgProgramRequest'
+      responses:
+        '201':
+          description: Programme created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrgProgram'
+
+  /programs/{id}/codes:
+    post:
+      operationId: postProgramCodes
+      summary: Generate single or multi-use access codes for a programme
+      tags: [orgs]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateCodesRequest'
+      responses:
+        '201':
+          description: Access codes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeListResponse'
+
+  /enroll:
+    post:
+      operationId: postEnroll
+      summary: Enroll client in an employer, NGO, or insurance programme
+      tags: [orgs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollRequest'
+      responses:
+        '201':
+          description: Enrolled and credits granted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  /orgs/{id}/utilisation:
+    get:
+      operationId: getOrgUtilisation
+      summary: Aggregate utilisation for org admin (suppressed below cohort of 10)
+      tags: [orgs]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Aggregate utilisation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrgUtilisationResponse'
+
+  /calendar/ics:
+    get:
+      operationId: getCalendarIcs
+      summary: Export neutral ICS calendar feed (MW-SCH-08)
+      tags: [scheduling]
+      responses:
+        '200':
+          description: ICS feed
+          content:
+            text/calendar:
+              schema:
+                type: string
+
 components:
   schemas:
     HealthResponse:
@@ -3093,3 +3197,80 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/JournalEntry'
+
+    CreateOrgProgramRequest:
+      type: object
+      required: [credits_per_member, tier_cap, eligibility_mode, budget_cap_cents]
+      properties:
+        credits_per_member:
+          type: integer
+        tier_cap:
+          type: string
+          enum: [associate, senior, consultant]
+        eligibility_mode:
+          type: string
+          enum: [email_domain, code, list, member_id]
+        budget_cap_cents:
+          type: integer
+          format: int64
+
+    OrgProgram:
+      type: object
+      required: [id, org_id, credits_per_member, tier_cap, eligibility_mode, budget_cap_cents]
+      properties:
+        id:
+          type: string
+          format: uuid
+        org_id:
+          type: string
+          format: uuid
+        credits_per_member:
+          type: integer
+        tier_cap:
+          type: string
+        eligibility_mode:
+          type: string
+        budget_cap_cents:
+          type: integer
+          format: int64
+
+    GenerateCodesRequest:
+      type: object
+      required: [count, max_uses]
+      properties:
+        count:
+          type: integer
+        max_uses:
+          type: integer
+
+    CodeListResponse:
+      type: object
+      required: [codes]
+      properties:
+        codes:
+          type: array
+          items:
+            type: string
+
+    EnrollRequest:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+
+    OrgUtilisationResponse:
+      type: object
+      required: [org_id, cohort_suppressed]
+      properties:
+        org_id:
+          type: string
+          format: uuid
+        cohort_suppressed:
+          type: boolean
+        enrolled_count:
+          type: integer
+          nullable: true
+        sessions_used:
+          type: integer
+          nullable: true

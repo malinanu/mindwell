@@ -24,6 +24,7 @@ import (
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/messaging"
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/notes"
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/notifications"
+	"github.com/mindwell-lk/mindwell/services/core/internal/modules/orgs"
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/practitioners"
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/privacy"
 	"github.com/mindwell-lk/mindwell/services/core/internal/modules/safety"
@@ -80,6 +81,7 @@ type (
 	contentHandler       = content.Handler
 	privacyHandler       = privacy.Handler
 	wellnessHandler      = wellness.Handler
+	orgsHandler          = orgs.Handler
 )
 
 // Server implements httpx.ServerInterface generated from api/openapi.yaml.
@@ -102,6 +104,7 @@ type Server struct {
 	*contentHandler
 	*privacyHandler
 	*wellnessHandler
+	*orgsHandler
 }
 
 // NewServer constructs a Server for tests (health/ready only) or full API wiring.
@@ -143,6 +146,8 @@ func NewServer(checker ReadinessChecker, handlers ...any) *Server {
 			s.privacyHandler = v
 		case *wellness.Handler:
 			s.wellnessHandler = v
+		case *orgs.Handler:
+			s.orgsHandler = v
 		}
 	}
 	return s
@@ -272,6 +277,7 @@ func main() {
 	contentSvc := content.NewService()
 	privacySvc := privacy.NewService(auditWriter)
 	wellnessSvc := wellness.NewService(cipher, safetySvc)
+	orgsSvc := orgs.NewService(creditsSvc, bidxKey)
 
 	r := httpx.NewRouter(httpx.RouterOptions{
 		Logger:         logger,
@@ -303,6 +309,7 @@ func main() {
 		content.NewHandler(contentSvc),
 		privacy.NewHandler(privacySvc),
 		wellness.NewHandler(wellnessSvc),
+		orgs.NewHandler(orgsSvc),
 	)
 
 	httpx.RegisterHandlersWithOptions(r, srv, httpx.GinServerOptions{
